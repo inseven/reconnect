@@ -35,4 +35,4 @@ mkdir "$SIBO_SDK_DIRECTORY"
 tar -zxvf "$SDKS_DIRECTORY/sibo-sdk.tar.gz" -C "$SIBO_SDK_DIRECTORY"
 
 cd "$ROOT_DIRECTORY"
-sdks/sibo/bin/tsc
+find "$SDKS_DIRECTORY"
