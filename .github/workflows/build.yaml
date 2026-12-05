@@ -18,16 +18,16 @@ jobs:
   tools-build:
     runs-on: ubuntu-26.04
 
-  steps:
+    steps:
 
-  - name: Checkout repository
-    uses: actions/checkout@v7
-    with:
-      submodules: recursive
-      fetch-depth: 0
+    - name: Checkout repository
+      uses: actions/checkout@v7
+      with:
+        submodules: recursive
+        fetch-depth: 0
 
-  - name: Install SDKs
-    run: scripts/install-sdks.sh
+    - name: Install SDKs
+      run: scripts/install-sdks.sh
 
   macos-build:
 
