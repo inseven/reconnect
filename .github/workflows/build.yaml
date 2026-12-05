@@ -15,6 +15,32 @@ concurrency:
 
 jobs:
 
+  tools-build:
+    runs-on: ubuntu-26.04
+
+    steps:
+
+    - name: Checkout repository
+      uses: actions/checkout@v7
+      with:
+        fetch-depth: 0
+
+    - name: Install emu2
+      run: |
+        sudo apt update
+        sudo apt upgrade -y
+        sudo snap install emu2
+        emu2 -h
+
+    - name: Install SDKs
+      run: |
+        scripts/install-sdks.sh
+        echo "$GITHUB_WORKSPACE/sdks/sibo/bin" >> $GITHUB_PATH
+        which tsc
+
+    - name: Build
+      run: scripts/build-reconnect-tools.sh
+
   macos-build:
 
     runs-on: inseven-macos-26
