@@ -30,6 +30,7 @@ jobs:
         sudo apt update
         sudo apt upgrade -y
         sudo snap install emu2
+        emu2 -h
 
     - name: Install SDKs
       run: scripts/install-sdks.sh
