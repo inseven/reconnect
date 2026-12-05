@@ -33,7 +33,13 @@ jobs:
         emu2 -h
 
     - name: Install SDKs
-      run: scripts/install-sdks.sh
+      run: |
+        scripts/install-sdks.sh
+        echo "$GITHUB_WORKSPACE/sdks/sibo/bin" >> $GITHUB_PATH
+        which tsc
+
+    - name: Build
+      run: scripts/build-reconnect-tools.sh
 
   macos-build:
 
