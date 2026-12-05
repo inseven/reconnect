@@ -25,6 +25,12 @@ jobs:
       with:
         fetch-depth: 0
 
+    - name: Install emu2
+      run: |
+        sudo apt update
+        sudo apt upgrade -y
+        sudo snap install emu2
+
     - name: Install SDKs
       run: scripts/install-sdks.sh
 
