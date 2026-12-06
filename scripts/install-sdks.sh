@@ -43,8 +43,8 @@ git clone https://github.com/dmsc/emu2.git
 cd emu2
 make
 
-# PATH="$SDKS_DIRECTORY/emu2:$PATH"
-# PATH="$SDKS_DIRECTORY/sibo/bin:$PATH"
+PATH="$SDKS_DIRECTORY/emu2:$PATH"
+PATH="$SDKS_DIRECTORY/sibo/bin:$PATH"
 
-# cd "$ROOT_DIRECTORY"
-# tsc
+cd "$ROOT_DIRECTORY"
+tsc
