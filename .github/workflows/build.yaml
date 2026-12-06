@@ -17,6 +17,12 @@ jobs:
 
   tools-build:
     runs-on: ubuntu-26.04
+    env:
+
+      MISE_CACHE_DIR: ${{ github.workspace }}/.mise/cache
+      MISE_CONFIG_DIR: ${{ github.workspace }}/.mise/config
+      MISE_DATA_DIR: ${{ github.workspace }}/.mise/data
+      MISE_STATE_DIR: ${{ github.workspace }}/.mise/state
 
     steps:
 
@@ -28,6 +34,19 @@ jobs:
     - name: Checkout required submodules
       run: |
         git submodule update --init --recursive macos/dependencies/opolua
+
+    - name: Cache mise
+      id: cache-mise
+      uses: actions/cache@v6
+      with:
+        path: .mise
+        key: ${{ runner.os }}-${{ runner.arch }}-${{ runner.environment }}-${{ github.workspace }}-mise-${{ hashFiles('mise.toml', '.github/workflows/build.yaml') }}
+
+    - name: Install mise
+      uses: jdx/mise-action@v5.5.0
+      with:
+        version: 2026.12.3
+        cache: false
 
     - name: Install SDKs
       run: |
