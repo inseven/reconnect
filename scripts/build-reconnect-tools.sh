@@ -28,7 +28,10 @@ TOOLS_DIRECTORY="$ROOT_DIRECTORY/tools"
 EPOC16_TOOLS_DIRECTORY="$TOOLS_DIRECTORY/epoc16"
 
 cd "$EPOC16_TOOLS_DIRECTORY/scrnshot"
-tsc /m scrnshot
+
+export PATH="$PATH:$ROOT_DIRECTORY/sdks/sibo/bin"
+
+script -qefc "tsc /m scrnshot" build.log
 cd "$EPOC16_TOOLS_DIRECTORY"
 makesis.lua tools.pkg "RCONNECT.SIS"
 cp "RCONNECT.SIS" "$ROOT_DIRECTORY/macos/Reconnect/Resources/RCONNECT.SIS"
