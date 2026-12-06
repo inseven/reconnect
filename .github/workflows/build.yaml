@@ -25,6 +25,10 @@ jobs:
       with:
         fetch-depth: 0
 
+    - name: Checkout required submodules
+      run: |
+        git submodule update --init --recursive macos/dependencies/opolua
+
     - name: Install SDKs
       run: |
         scripts/install-sdks.sh
