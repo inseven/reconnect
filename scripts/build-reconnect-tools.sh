@@ -27,10 +27,10 @@ ROOT_DIRECTORY="$( cd "$( dirname "$( dirname "${BASH_SOURCE[0]}" )" )" &> /dev/
 TOOLS_DIRECTORY="$ROOT_DIRECTORY/tools"
 EPOC16_TOOLS_DIRECTORY="$TOOLS_DIRECTORY/epoc16"
 
-cd "$EPOC16_TOOLS_DIRECTORY/scrnshot"
-
 export PATH="$PATH:$ROOT_DIRECTORY/sdks/sibo/bin"
+export PATH="$PATH:$ROOT_DIRECTORY/macos/dependencies/opolua/bin"
 
+cd "$EPOC16_TOOLS_DIRECTORY/scrnshot"
 script -qefc "tsc /m scrnshot" build.log
 cd "$EPOC16_TOOLS_DIRECTORY"
 makesis.lua tools.pkg "RCONNECT.SIS"
