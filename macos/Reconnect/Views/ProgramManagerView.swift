@@ -31,7 +31,12 @@ struct ProgramManagerView: View {
     var body: some View {
         VStack(spacing: 0) {
             if case ProgramManagerModel.State.checkingInstalledPackages(let progress) = programManagerModel.state {
-                ProgressView(progress)
+                VStack {
+                    Spacer()
+                    ProgressView(progress)
+                        .padding()
+                    Spacer()
+                }
             } else {
                 Table(of: ProgramManagerModel.ProgramDetails.self) {
                     TableColumn("Program") { programDetails in
