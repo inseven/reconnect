@@ -30,7 +30,6 @@ jobs:
         scripts/install-sdks.sh
         echo "$GITHUB_WORKSPACE/sdks/emu2" >> $GITHUB_PATH
         echo "$GITHUB_WORKSPACE/sdks/sibo/bin" >> $GITHUB_PATH
-        tsc
 
     - name: Build
       run: scripts/build-reconnect-tools.sh
