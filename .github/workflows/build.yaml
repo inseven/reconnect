@@ -25,18 +25,12 @@ jobs:
       with:
         fetch-depth: 0
 
-    - name: Install emu2
-      run: |
-        sudo apt update
-        sudo apt upgrade -y
-        sudo snap install emu2
-        emu2 -h
-
     - name: Install SDKs
       run: |
         scripts/install-sdks.sh
+        echo "$GITHUB_WORKSPACE/sdks/emu2" >> $GITHUB_PATH
         echo "$GITHUB_WORKSPACE/sdks/sibo/bin" >> $GITHUB_PATH
-        which tsc
+        tsc
 
     - name: Build
       run: scripts/build-reconnect-tools.sh

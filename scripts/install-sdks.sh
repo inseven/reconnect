@@ -21,18 +21,30 @@
 ROOT_DIRECTORY="$( cd "$( dirname "$( dirname "${BASH_SOURCE[0]}" )" )" &> /dev/null && pwd )"
 
 SDKS_DIRECTORY="$ROOT_DIRECTORY/sdks"
+
 SIBO_SDK_DIRECTORY="$SDKS_DIRECTORY/sibo"
 
-if [ -f "$SDKS_DIRECTORY" ]; then
+if [ -d "$SDKS_DIRECTORY" ]; then
     rm -rf "$SDKS_DIRECTORY"
 fi
 mkdir "$SDKS_DIRECTORY"
 
-URL="https://f002.backblazeb2.com/file/psion-sdks/sibo-sdk-20261206193952.zip"
+# EPOC16.
 
+# Toolchain.
+URL="https://f002.backblazeb2.com/file/psion-sdks/sibo-sdk-20261206193952.zip"
 curl -o "$SDKS_DIRECTORY/sibo-sdk.zip" "$URL"
 mkdir "$SIBO_SDK_DIRECTORY"
 unzip "$SDKS_DIRECTORY/sibo-sdk.zip" -d "$SIBO_SDK_DIRECTORY"
 
-cd "$ROOT_DIRECTORY"
-"$SDKS_DIRECTORY/sibo/bin/tsc"
+# emu2
+cd "$SDKS_DIRECTORY"
+git clone https://github.com/dmsc/emu2.git
+cd emu2
+make
+
+# PATH="$SDKS_DIRECTORY/emu2:$PATH"
+# PATH="$SDKS_DIRECTORY/sibo/bin:$PATH"
+
+# cd "$ROOT_DIRECTORY"
+# tsc
