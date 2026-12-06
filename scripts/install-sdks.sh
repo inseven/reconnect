@@ -28,7 +28,7 @@ if [ -f "$SDKS_DIRECTORY" ]; then
 fi
 mkdir "$SDKS_DIRECTORY"
 
-URL="https://f002.backblazeb2.com/file/psion-sdks/sibo-sdk-20261206191949.zip"
+URL="https://f002.backblazeb2.com/file/psion-sdks/sibo-sdk-20261206193952.zip"
 
 curl -o "$SDKS_DIRECTORY/sibo-sdk.zip" "$URL"
 mkdir "$SIBO_SDK_DIRECTORY"
