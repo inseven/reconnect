@@ -57,7 +57,8 @@ xcodebuild \
 APP_PATH="$BUILD_DIRECTORY/Reconnect.app"
 ditto "$ARCHIVE_PATH/Products/Applications/Reconnect.app" "$APP_PATH"
 
-# Ad-hoc signatures have no Team ID, so library validation would stop the app loading Sparkle.
+# Ad-hoc signatures have no Team ID, so library validation would stop the app loading Sparkle; re-sign the app with an
+# additional entitlement to allow this.
 ENTITLEMENTS_PATH="$TEMPORARY_DIRECTORY/Reconnect.entitlements"
 cp "Reconnect/Reconnect.entitlements" "$ENTITLEMENTS_PATH"
 /usr/libexec/PlistBuddy -c "Add :com.apple.security.cs.disable-library-validation bool true" "$ENTITLEMENTS_PATH"
