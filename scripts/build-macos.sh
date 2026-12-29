@@ -33,11 +33,6 @@ ARCHIVE_PATH="$BUILD_DIRECTORY/Reconnect.xcarchive"
 
 cd "$SOURCE_DIRECTORY"
 
-# List the available schemes.
-xcodebuild \
-    -project Reconnect.xcodeproj \
-    -list
-
 # Clean up and recreate the output directories.
 rm -rf "$BUILD_DIRECTORY"; mkdir -p "$BUILD_DIRECTORY"
 rm -rf "$TEMPORARY_DIRECTORY"; mkdir -p "$TEMPORARY_DIRECTORY"
@@ -49,6 +44,7 @@ xcodebuild \
     -scheme "Reconnect" \
     -config Release \
     -archivePath "$ARCHIVE_PATH" \
+    -showBuildTimingSummary \
     CODE_SIGN_IDENTITY="-" \
     CODE_SIGN_STYLE=Manual \
     DEVELOPMENT_TEAM="" \
