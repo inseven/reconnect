@@ -9,11 +9,56 @@ on:
     - cron: '0 14 * * 1'  # 04:00 Monday, HST.
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+
+  generate-version-number:
+    runs-on: ubuntu-26.04
+
+    outputs:
+      version_number: ${{ steps.version.outputs.version_number }}
+      build_number: ${{ steps.version.outputs.build_number }}
+
+    env:
+
+      MISE_CACHE_DIR: ${{ github.workspace }}/.mise/cache
+      MISE_CONFIG_DIR: ${{ github.workspace }}/.mise/config
+      MISE_DATA_DIR: ${{ github.workspace }}/.mise/data
+      MISE_STATE_DIR: ${{ github.workspace }}/.mise/state
+
+    steps:
+
+    - name: Checkout repository
+      uses: actions/checkout@v7
+      with:
+        fetch-depth: 0
+
+    - name: Cache mise
+      id: cache-mise
+      uses: actions/cache@v6
+      with:
+        path: .mise
+        key: ${{ runner.os }}-${{ runner.arch }}-${{ runner.environment }}-${{ github.workspace }}-mise-${{ hashFiles('mise.toml', '.github/workflows/build.yaml') }}
+
+    - name: Install mise
+      uses: jdx/mise-action@v5.6.0
+      with:
+        version: 2026.12.5
+        cache: false
+
+    - name: Generate version and build numbers
+      id: version
+      run: |
+        VERSION_NUMBER=`changes version`
+        BUILD_NUMBER=`build-tools generate-build-number`
+        echo "version_number=$VERSION_NUMBER" >> $GITHUB_OUTPUT
+        echo "build_number=$BUILD_NUMBER" >> $GITHUB_OUTPUT
 
   tools-build:
     runs-on: ubuntu-26.04
@@ -58,11 +103,12 @@ jobs:
       run: scripts/build-reconnect-tools.sh
 
   macos-build:
-
     runs-on: xcode-27
-
+    needs:
+    - generate-version-number
     env:
-
+      VERSION_NUMBER: ${{ needs.generate-version-number.outputs.version_number }}
+      BUILD_NUMBER: ${{ needs.generate-version-number.outputs.build_number }}
       MISE_CACHE_DIR: ${{ github.workspace }}/.mise/cache
       MISE_CONFIG_DIR: ${{ github.workspace }}/.mise/config
       MISE_DATA_DIR: ${{ github.workspace }}/.mise/data
@@ -90,21 +136,7 @@ jobs:
         cache: false
 
     - name: Build and test
-      env:
-        DEVELOPER_ID_APPLICATION_CERTIFICATE_BASE64: ${{ secrets.PERSONAL_DEVELOPER_ID_APPLICATION_CERTIFICATE_BASE64 }}
-        DEVELOPER_ID_APPLICATION_CERTIFICATE_PASSWORD: ${{ secrets.PERSONAL_DEVELOPER_ID_APPLICATION_CERTIFICATE_PASSWORD }}
-
-        APPLE_API_KEY_BASE64: ${{ secrets.PERSONAL_APPLE_API_KEY_BASE64 }}
-        APPLE_API_KEY_ISSUER_ID: ${{ secrets.PERSONAL_APPLE_API_KEY_ISSUER_ID }}
-        APPLE_API_KEY_ID: ${{ secrets.PERSONAL_APPLE_API_KEY_ID }}
-
-        SPARKLE_PRIVATE_KEY_BASE64: ${{ secrets.SPARKLE_PRIVATE_KEY_BASE64 }}
-
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        RELEASE: ${{ github.event_name == 'schedule' && github.ref == 'refs/heads/main' }}
-
-      run: |
-        scripts/build.sh
+      run: scripts/build.sh
 
     - name: Archive the binary
       uses: actions/upload-artifact@v7
@@ -114,8 +146,9 @@ jobs:
         retention-days: 1
 
   website-build:
-
-    needs: [macos-build]
+    needs:
+    - macos-build
+    - generate-version-number
 
     runs-on: ubuntu-26.04
 
@@ -185,17 +218,3 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
-
-  sparkle-update:
-    needs: macos-build
-    if: ${{ github.ref == 'refs/heads/main' }}
-
-    runs-on: ubuntu-26.04
-    steps:
-
-    - name: Update Sparkle archives
-      uses: peter-evans/repository-dispatch@v4
-      with:
-        token: ${{ secrets._GITHUB_ACCESS_TOKEN }}
-        repository: inseven/sparkle-archives
-        event-type: build

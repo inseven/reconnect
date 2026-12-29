@@ -25,28 +25,13 @@ set -u
 
 ROOT_DIRECTORY="$( cd "$( dirname "$( dirname "${BASH_SOURCE[0]}" )" )" &> /dev/null && pwd )"
 
-SCRIPTS_DIRECTORY="$ROOT_DIRECTORY/scripts"
 SOURCE_DIRECTORY="$ROOT_DIRECTORY/macos"
 BUILD_DIRECTORY="$ROOT_DIRECTORY/build"
-ARCHIVES_DIRECTORY="$ROOT_DIRECTORY/archives"
 TEMPORARY_DIRECTORY="$ROOT_DIRECTORY/temp"
 
 ARCHIVE_PATH="$BUILD_DIRECTORY/Reconnect.xcarchive"
-ENV_PATH="$ROOT_DIRECTORY/.env"
-
-IOS_XCODE_PATH=${IOS_XCODE_PATH:-/Applications/Xcode.app}
-MACOS_XCODE_PATH=${MACOS_XCODE_PATH:-/Applications/Xcode.app}
-
-# Source the .env file if it exists to make local development easier.
-if [ -f "$ENV_PATH" ] ; then
-    echo "Sourcing .env..."
-    source "$ENV_PATH"
-fi
 
 cd "$SOURCE_DIRECTORY"
-
-# Select the correct Xcode.
-sudo xcode-select --switch "$MACOS_XCODE_PATH"
 
 # List the available schemes.
 xcodebuild \
@@ -54,32 +39,15 @@ xcodebuild \
     -list
 
 # Clean up and recreate the output directories.
-
-if [ -d "$BUILD_DIRECTORY" ] ; then
-    rm -r "$BUILD_DIRECTORY"
-fi
-mkdir -p "$BUILD_DIRECTORY"
-
-if [ -d "$ARCHIVES_DIRECTORY" ] ; then
-    rm -r "$ARCHIVES_DIRECTORY"
-fi
-mkdir -p "$ARCHIVES_DIRECTORY"
-
-# Recreate the temporary directory.
-rm -rf "$TEMPORARY_DIRECTORY"
-mkdir -p "$TEMPORARY_DIRECTORY"
+rm -rf "$BUILD_DIRECTORY"; mkdir -p "$BUILD_DIRECTORY"
+rm -rf "$TEMPORARY_DIRECTORY"; mkdir -p "$TEMPORARY_DIRECTORY"
 trap 'rm -rf "$TEMPORARY_DIRECTORY"' EXIT
 
 # Build and test ReconnectCore.
 swift build --package-path ReconnectCore
 swift test --package-path ReconnectCore
 
-# Determine the version and build number.
-VERSION_NUMBER=`changes version`
-BUILD_NUMBER=`build-tools generate-build-number`
-
 # Build and archive the macOS project.
-sudo xcode-select --switch "$MACOS_XCODE_PATH"
 xcodebuild \
     -project Reconnect.xcodeproj \
     -scheme "Reconnect" \
