@@ -43,8 +43,7 @@ rm -rf "$BUILD_DIRECTORY"; mkdir -p "$BUILD_DIRECTORY"
 rm -rf "$TEMPORARY_DIRECTORY"; mkdir -p "$TEMPORARY_DIRECTORY"
 trap 'rm -rf "$TEMPORARY_DIRECTORY"' EXIT
 
-# Build and test ReconnectCore.
-swift build --package-path ReconnectCore
+# Test ReconnectCore.
 swift test --package-path ReconnectCore
 
 # Build and archive the macOS project.
