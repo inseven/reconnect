@@ -61,12 +61,6 @@ ditto "$ARCHIVE_PATH/Products/Applications/Reconnect.app" "$APP_PATH"
 ENTITLEMENTS_PATH="$TEMPORARY_DIRECTORY/Reconnect.entitlements"
 cp "Reconnect/Reconnect.entitlements" "$ENTITLEMENTS_PATH"
 /usr/libexec/PlistBuddy -c "Add :com.apple.security.cs.disable-library-validation bool true" "$ENTITLEMENTS_PATH"
-
-# Xcode disables the hardened runtime when signing ad-hoc, so re-sign our code, inside out, to restore it.
-MENU_PATH="$APP_PATH/Contents/Library/LoginItems/Reconnect Menu.app"
-find "$APP_PATH" -type f -name reconnectd -exec codesign --force --sign - --options runtime {} \;
-codesign --force --sign - --options runtime --entitlements "ReconnectMenu/ReconnectMenu.entitlements" "$MENU_PATH"
-codesign --force --sign - --options runtime --entitlements "ReconnectPreviews/ReconnectPreviews.entitlements" "$APP_PATH/Contents/PlugIns/ReconnectPreviews.appex"
 codesign --force --sign - --options runtime --entitlements "$ENTITLEMENTS_PATH" "$APP_PATH"
 codesign --verify --deep --strict --verbose=2 "$APP_PATH"
 
