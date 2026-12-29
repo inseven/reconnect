@@ -102,6 +102,19 @@ jobs:
     - name: Build
       run: scripts/build-reconnect-tools.sh
 
+  macos-test:
+    runs-on: xcode-27
+
+    steps:
+
+    - name: Checkout repository
+      uses: actions/checkout@v7
+      with:
+        submodules: recursive
+
+    - name: Test
+      run: scripts/test-macos.sh
+
   macos-build:
     runs-on: xcode-27
     needs:
@@ -121,8 +134,8 @@ jobs:
       with:
         submodules: recursive
 
-    - name: Build and test
-      run: scripts/build.sh
+    - name: Build
+      run: scripts/build-macos.sh
 
     - name: Archive the binary
       uses: actions/upload-artifact@v7
@@ -133,6 +146,7 @@ jobs:
 
   website-build:
     needs:
+    - macos-test
     - macos-build
     - generate-version-number
 
