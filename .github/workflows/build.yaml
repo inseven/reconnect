@@ -185,8 +185,6 @@ jobs:
 
   website-build:
     needs:
-    - macos-test
-    - macos-build
     - generate-version-number
 
     runs-on: ubuntu-26.04
