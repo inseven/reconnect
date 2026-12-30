@@ -245,8 +245,6 @@ jobs:
       uses: actions/upload-pages-artifact@v5
 
   collect:
-    if: github.ref == 'refs/heads/main'
-
     needs:
     - generate-version-number
     - tools-build
@@ -282,7 +280,7 @@ jobs:
         path: build/release-*.zip
         archive: false
         if-no-files-found: error
-        retention-days: 7
+        retention-days: ${{ github.ref == 'refs/heads/main' && 7 || 1 }}
 
   website-deploy:
     needs: website-build
