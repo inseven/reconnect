@@ -33,12 +33,13 @@ ARCHIVE_PATH="$BUILD_DIRECTORY/Reconnect.xcarchive"
 
 cd "$SOURCE_DIRECTORY"
 
-# Clean up and recreate the output directories.
 rm -rf "$BUILD_DIRECTORY"; mkdir -p "$BUILD_DIRECTORY"
 rm -rf "$TEMPORARY_DIRECTORY"; mkdir -p "$TEMPORARY_DIRECTORY"
 trap 'rm -rf "$TEMPORARY_DIRECTORY"' EXIT
 
-# Build and archive the macOS project.
+VERSION_NUMBER=${VERSION_NUMBER:-0.0.1}
+BUILD_NUMBER=${BUILD_NUMBER:-0}
+
 xcodebuild \
     -project Reconnect.xcodeproj \
     -scheme "Reconnect" \

@@ -27,6 +27,10 @@ SCRIPTS_DIRECTORY="$( cd "$( dirname "${BASH_SOURCE[0]}" )" &> /dev/null && pwd 
 
 ROOT_DIRECTORY="$SCRIPTS_DIRECTORY/.."
 WEBSITE_DIRECTORY="$ROOT_DIRECTORY/docs"
+BUILD_DIRECTORY="$ROOT_DIRECTORY/build"
+
+VERSION_NUMBER=${VERSION_NUMBER:-0.0.1}
+BUILD_NUMBER=${BUILD_NUMBER:-0}
 
 cd "$ROOT_DIRECTORY"
 
@@ -37,18 +41,13 @@ cd "$ROOT_DIRECTORY"
 cd "$WEBSITE_DIRECTORY"
 bundle install
 
-# Get the latest release URL.
-if ! DOWNLOAD_URL=$(build-tools latest-github-release inseven reconnect "Reconnect-*.zip"); then
-    echo >&2 failed
-    exit 1
-fi
-# Belt-and-braces check that we managed to get the download URL.
-if [[ -z "$DOWNLOAD_URL" ]]; then
-    echo "Failed to get release download URL."
-    exit 1
-fi
-export DOWNLOAD_URL
-
 # Build the website.
 cd "$WEBSITE_DIRECTORY"
+export DOWNLOAD_URL="https://github.com/inseven/reconnect/releases/download/$VERSION_NUMBER/Reconnect-$VERSION_NUMBER-$BUILD_NUMBER.zip"
 bundle exec jekyll build
+
+# Archive the website.
+mkdir -p "$BUILD_DIRECTORY"
+pushd "$ROOT_DIRECTORY/_site"
+zip -r "$BUILD_DIRECTORY/website-$VERSION_NUMBER-$BUILD_NUMBER.zip" .
+popd
