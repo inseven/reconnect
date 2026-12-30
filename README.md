@@ -24,10 +24,8 @@ Reconnect is Copyright (C) 2024-2026 Jason Morley (see [COPYRIGHT](COPYRIGHT)) a
 - [LuaSwift](https://github.com/tomsci/LuaSwift), MIT License
 - [OpoLua](https://github.com/inseven/opolua), MIT License
 - [plptools](https://github.com/rrthomas/plptools), GPL 2.0 License
-- [PsionSoftwareIndexSwift](https://github.com/inseven/PsionSoftwareIndexSwift), MIT License
 - [Sparkle](https://github.com/sparkle-project/Sparkle), Sparkle License
 - [Swift Algorithms](https://github.com/apple/swift-algorithms), Apache 2.0 License
-- [Swift Argument Parser](https://github.com/apple/swift-argument-parser), Apache 2.0 License
 - [Swift Numerics](https://github.com/apple/swift-numerics), Apache 2.0 License
 - [Word2Text](https://github.com/smittytone/Word2Text), MIT License
 
