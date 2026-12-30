@@ -23,3 +23,7 @@ updates:
   multi-ecosystem-group: generate-version-number
   cooldown:
     default-days: 7
+    exclude:
+    - changes-semver
+    - fastcommand
+    - inseven-build-tools
