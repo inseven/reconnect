@@ -29,16 +29,14 @@ set -u
 
 ROOT_DIRECTORY="$( cd "$( dirname "$( dirname "${BASH_SOURCE[0]}" )" )" &> /dev/null && pwd )"
 BUILD_DIRECTORY="$ROOT_DIRECTORY/build"
+METADATA_PATH="$BUILD_DIRECTORY/release.json"
 
-VERSION_NUMBER=${VERSION_NUMBER:-0.0.1}
-BUILD_NUMBER=${BUILD_NUMBER:-0}
+VERSION_NUMBER=$(jq -er .version "$METADATA_PATH")
+BUILD_NUMBER=$(jq -er .build "$METADATA_PATH")
 
 SUFFIX="$VERSION_NUMBER-$BUILD_NUMBER"
 RELEASE_BASENAME="release-$SUFFIX"
 RELEASE_DIRECTORY="$BUILD_DIRECTORY/$RELEASE_BASENAME"
-
-cd "$ROOT_DIRECTORY"
-COMMIT=$(git rev-parse HEAD)
 
 cd "$BUILD_DIRECTORY"
 rm -rf "$RELEASE_DIRECTORY" "$RELEASE_BASENAME.zip"
@@ -49,16 +47,8 @@ cp \
     "website-$SUFFIX.zip" \
     "release-notes-$SUFFIX.html" \
     "release-notes-$SUFFIX.md" \
+    "release.json" \
     "$RELEASE_DIRECTORY"
-
-# Record what was built so the release can be tagged at the same commit.
-cat > "$RELEASE_DIRECTORY/release.json" <<EOF
-{
-    "version": "$VERSION_NUMBER",
-    "build": "$BUILD_NUMBER",
-    "commit": "$COMMIT"
-}
-EOF
 
 zip -r "$RELEASE_BASENAME.zip" "$RELEASE_BASENAME"
 rm -r "$RELEASE_DIRECTORY"
