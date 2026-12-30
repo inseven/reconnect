@@ -1,0 +1,25 @@
+version: 2
+
+# Combine updates for each container into a single pull request.
+multi-ecosystem-groups:
+  generate-version-number:
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build
+
+updates:
+
+- package-ecosystem: docker
+  directory: /containers/generate-version-number
+  patterns: ["*"]
+  multi-ecosystem-group: generate-version-number
+  cooldown:
+    default-days: 7
+
+- package-ecosystem: pip
+  directory: /containers/generate-version-number
+  patterns: ["*"]
+  multi-ecosystem-group: generate-version-number
+  cooldown:
+    default-days: 7
