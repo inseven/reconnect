@@ -42,14 +42,6 @@ fileprivate let swiftAlgorithmsLicense = License(id: "https://github.com/apple/s
                                                     swiftNumericsLicense,
                                                  ])
 
-fileprivate let swiftArgumentParserLicense = License(id: "https://github.com/apple/swift-argument-parser",
-                                                     name: "Swift Argument Parser",
-                                                     author: "Apple Inc. and the Swift Project Authors",
-                                                     text: String(contentsOfResource: "apache-2.0-license"),
-                                                     attributes: [
-                                                        .url(URL(string: "https://github.com/apple/swift-argument-parser")!, title: "GitHub"),
-                                                     ])
-
 fileprivate let swiftNumericsLicense = License(id: "https://github.com/apple/swift-numerics",
                                                name: "Swift Numerics",
                                                author: "Apple Inc. and the Swift Numerics Project Authors",
@@ -70,7 +62,6 @@ extension Licensable where Self == License {
 
     fileprivate static var plptools: License { plptoolsLicense }
     fileprivate static var swiftAlgorithms: License { swiftAlgorithmsLicense }
-    fileprivate static var swiftArgumentParser: License { swiftArgumentParserLicense }
     fileprivate static var swiftNumerics: License { swiftNumericsLicense }
     fileprivate static var word2Text: License { word2TextLicense }
 
@@ -90,7 +81,6 @@ fileprivate let reconnectLicense = License(id: "https://github.com/inseven/recon
                                                .opolua,
                                                .plptools,
                                                .swiftAlgorithms,
-                                               .swiftArgumentParser,
                                                .word2Text,
                                            ])
 
