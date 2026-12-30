@@ -18,9 +18,9 @@
 # along with this program; if not, write to the Free Software
 # Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
-# Run a command in one of the containers defined in the containers directory.
+# Build a container and run a command in it.
 #
-# Usage: run-in-container.sh <container> <command> [<argument>...]
+# Usage: container.sh containers/<container> <command> [<argument>...]
 #
 # The command has no network access, and can only write to the build directory.
 
@@ -31,15 +31,21 @@ set -u
 ROOT_DIRECTORY="$( cd "$( dirname "$( dirname "${BASH_SOURCE[0]}" )" )" &> /dev/null && pwd )"
 BUILD_DIRECTORY="$ROOT_DIRECTORY/build"
 
-CONTAINER="$1"
+CONTAINER_DIRECTORY="$1"
 shift
 
-IMAGE="reconnect-$CONTAINER"
+IMAGE="reconnect-$(basename "$CONTAINER_DIRECTORY")"
 
-docker build --tag "$IMAGE" "$ROOT_DIRECTORY/containers/$CONTAINER" >&2
+# Prefer Apple's container tool on macOS; it accepts the same arguments as Docker.
+DOCKER=docker
+if [ "$(uname)" = "Darwin" ] && command -v container > /dev/null; then
+    DOCKER=container
+fi
+
+"$DOCKER" build --tag "$IMAGE" "$CONTAINER_DIRECTORY" >&2
 
 mkdir -p "$BUILD_DIRECTORY"
-docker run \
+"$DOCKER" run \
     --rm \
     --network none \
     --user "$(id -u):$(id -g)" \

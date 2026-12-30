@@ -35,8 +35,8 @@ jobs:
     - name: Generate version and build numbers
       id: version
       run: |
-        VERSION_NUMBER=$(scripts/run-in-container.sh generate-version-number changes version)
-        BUILD_NUMBER=$(scripts/run-in-container.sh generate-version-number build-tools generate-build-number)
+        VERSION_NUMBER=$(scripts/container.sh containers/generate-version-number changes version)
+        BUILD_NUMBER=$(scripts/container.sh containers/generate-version-number build-tools generate-build-number)
         echo "version_number=$VERSION_NUMBER" >> $GITHUB_OUTPUT
         echo "build_number=$BUILD_NUMBER" >> $GITHUB_OUTPUT
 
@@ -44,7 +44,7 @@ jobs:
       env:
         VERSION_NUMBER: ${{ steps.version.outputs.version_number }}
         BUILD_NUMBER: ${{ steps.version.outputs.build_number }}
-      run: scripts/run-in-container.sh generate-version-number scripts/build-release-notes.sh
+      run: scripts/container.sh containers/generate-version-number scripts/build-release-notes.sh
 
     - name: Archive the Sparkle release notes
       uses: actions/upload-artifact@v7
