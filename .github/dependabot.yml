@@ -2,7 +2,7 @@ version: 2
 
 # Combine updates for each container into a single pull request.
 multi-ecosystem-groups:
-  generate-version-number:
+  generate-release-metadata:
     schedule:
       interval: weekly
     commit-message:
@@ -11,16 +11,16 @@ multi-ecosystem-groups:
 updates:
 
 - package-ecosystem: docker
-  directory: /containers/generate-version-number
+  directory: /containers/generate-release-metadata
   patterns: ["*"]
-  multi-ecosystem-group: generate-version-number
+  multi-ecosystem-group: generate-release-metadata
   cooldown:
     default-days: 7
 
 - package-ecosystem: pip
-  directory: /containers/generate-version-number
+  directory: /containers/generate-release-metadata
   patterns: ["*"]
-  multi-ecosystem-group: generate-version-number
+  multi-ecosystem-group: generate-release-metadata
   cooldown:
     default-days: 7
     exclude:

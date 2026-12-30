@@ -51,7 +51,5 @@ mkdir -p "$BUILD_DIRECTORY"
     --user "$(id -u):$(id -g)" \
     --volume "$ROOT_DIRECTORY:/workspace:ro" \
     --volume "$BUILD_DIRECTORY:/workspace/build" \
-    --env VERSION_NUMBER \
-    --env BUILD_NUMBER \
     "$IMAGE" \
     "$@"

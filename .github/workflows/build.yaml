@@ -18,12 +18,8 @@ concurrency:
 
 jobs:
 
-  generate-version-number:
+  generate-release-metadata:
     runs-on: ubuntu-26.04
-
-    outputs:
-      version_number: ${{ steps.version.outputs.version_number }}
-      build_number: ${{ steps.version.outputs.build_number }}
 
     steps:
 
@@ -32,19 +28,16 @@ jobs:
       with:
         fetch-depth: 0
 
-    - name: Generate version and build numbers
-      id: version
-      run: |
-        VERSION_NUMBER=$(scripts/container.sh containers/generate-version-number changes version)
-        BUILD_NUMBER=$(scripts/container.sh containers/generate-version-number build-tools generate-build-number)
-        echo "version_number=$VERSION_NUMBER" >> $GITHUB_OUTPUT
-        echo "build_number=$BUILD_NUMBER" >> $GITHUB_OUTPUT
+    - name: Generate the release metadata
+      run: scripts/container.sh containers/generate-release-metadata scripts/generate-release-metadata.sh
 
-    - name: Generate release notes
-      env:
-        VERSION_NUMBER: ${{ steps.version.outputs.version_number }}
-        BUILD_NUMBER: ${{ steps.version.outputs.build_number }}
-      run: scripts/container.sh containers/generate-version-number scripts/build-release-notes.sh
+    - name: Archive the release metadata
+      uses: actions/upload-artifact@v7
+      with:
+        path: build/release.json
+        archive: false
+        if-no-files-found: error
+        retention-days: 1
 
     - name: Archive the Sparkle release notes
       uses: actions/upload-artifact@v7
@@ -120,10 +113,8 @@ jobs:
   macos-build:
     runs-on: xcode-27
     needs:
-    - generate-version-number
+    - generate-release-metadata
     env:
-      VERSION_NUMBER: ${{ needs.generate-version-number.outputs.version_number }}
-      BUILD_NUMBER: ${{ needs.generate-version-number.outputs.build_number }}
       MISE_CACHE_DIR: ${{ github.workspace }}/.mise/cache
       MISE_CONFIG_DIR: ${{ github.workspace }}/.mise/config
       MISE_DATA_DIR: ${{ github.workspace }}/.mise/data
@@ -135,6 +126,13 @@ jobs:
       uses: actions/checkout@v7
       with:
         submodules: recursive
+
+    - name: Download the release metadata
+      uses: actions/download-artifact@v8
+      with:
+        name: release.json
+        path: build
+        skip-decompress: true
 
     - name: Build
       run: scripts/build-macos.sh
@@ -159,19 +157,17 @@ jobs:
       if: failure()
       uses: actions/upload-artifact@v7
       with:
-        name: build-${{ env.VERSION_NUMBER }}-${{ env.BUILD_NUMBER }}
+        name: macos-build
         path: build
         retention-days: 1
 
   website-build:
     needs:
-    - generate-version-number
+    - generate-release-metadata
 
     runs-on: ubuntu-26.04
 
     env:
-      VERSION_NUMBER: ${{ needs.generate-version-number.outputs.version_number }}
-      BUILD_NUMBER: ${{ needs.generate-version-number.outputs.build_number }}
       MISE_CACHE_DIR: ${{ github.workspace }}/.mise/cache
       MISE_CONFIG_DIR: ${{ github.workspace }}/.mise/config
       MISE_DATA_DIR: ${{ github.workspace }}/.mise/data
@@ -208,6 +204,13 @@ jobs:
         key: ${{ runner.os }}-gems-${{ hashFiles('docs/Gemfile.lock') }}
         restore-keys: ${{ runner.os }}-gems-
 
+    - name: Download the release metadata
+      uses: actions/download-artifact@v8
+      with:
+        name: release.json
+        path: build
+        skip-decompress: true
+
     - name: Build website
       run: scripts/build-website.sh
 
@@ -221,17 +224,13 @@ jobs:
 
   collect:
     needs:
-    - generate-version-number
+    - generate-release-metadata
     - tools-build
     - macos-test
     - macos-build
     - website-build
 
     runs-on: ubuntu-26.04
-
-    env:
-      VERSION_NUMBER: ${{ needs.generate-version-number.outputs.version_number }}
-      BUILD_NUMBER: ${{ needs.generate-version-number.outputs.build_number }}
 
     steps:
 
@@ -242,7 +241,6 @@ jobs:
       uses: actions/download-artifact@v8
       with:
         path: build
-        pattern: "*-${{ env.VERSION_NUMBER }}-${{ env.BUILD_NUMBER }}.*"
         merge-multiple: true
         skip-decompress: true
 

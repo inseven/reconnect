@@ -18,8 +18,9 @@
 # along with this program; if not, write to the Free Software
 # Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
-# Generate the release notes used to publish a release: HTML covering all versions for the Sparkle appcast, and Markdown
-# covering just the current version for the GitHub release.
+# Generate the metadata used to build and publish a release: the version, build number, and commit (release.json), and the
+# release notes; HTML covering all versions for the Sparkle appcast, and Markdown covering just the current version for
+# the GitHub release.
 
 set -e
 set -o pipefail
@@ -28,13 +29,23 @@ set -u
 
 ROOT_DIRECTORY="$( cd "$( dirname "$( dirname "${BASH_SOURCE[0]}" )" )" &> /dev/null && pwd )"
 BUILD_DIRECTORY="$ROOT_DIRECTORY/build"
-
-VERSION_NUMBER=${VERSION_NUMBER:-0.0.1}
-BUILD_NUMBER=${BUILD_NUMBER:-0}
-
-RELEASE_NOTES_BASENAME="release-notes-$VERSION_NUMBER-$BUILD_NUMBER"
+METADATA_PATH="$BUILD_DIRECTORY/release.json"
 
 cd "$ROOT_DIRECTORY"
 mkdir -p "$BUILD_DIRECTORY"
+
+VERSION_NUMBER=$(changes version)
+BUILD_NUMBER=$(build-tools generate-build-number)
+COMMIT=$(git rev-parse HEAD)
+
+RELEASE_NOTES_BASENAME="release-notes-$VERSION_NUMBER-$BUILD_NUMBER"
 changes notes --all --template scripts/release-notes.html > "$BUILD_DIRECTORY/$RELEASE_NOTES_BASENAME.html"
 changes notes > "$BUILD_DIRECTORY/$RELEASE_NOTES_BASENAME.md"
+
+cat > "$METADATA_PATH" <<EOF
+{
+    "version": "$VERSION_NUMBER",
+    "build": "$BUILD_NUMBER",
+    "commit": "$COMMIT"
+}
+EOF
