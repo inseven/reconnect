@@ -46,6 +46,7 @@ xcodebuild \
     -config Release \
     -archivePath "$ARCHIVE_PATH" \
     -showBuildTimingSummary \
+    -onlyUsePackageVersionsFromResolvedFile \
     CODE_SIGN_IDENTITY="-" \
     CODE_SIGN_STYLE=Manual \
     DEVELOPMENT_TEAM="" \
