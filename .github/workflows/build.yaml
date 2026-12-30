@@ -60,6 +60,28 @@ jobs:
         echo "version_number=$VERSION_NUMBER" >> $GITHUB_OUTPUT
         echo "build_number=$BUILD_NUMBER" >> $GITHUB_OUTPUT
 
+    - name: Generate release notes
+      env:
+        VERSION_NUMBER: ${{ steps.version.outputs.version_number }}
+        BUILD_NUMBER: ${{ steps.version.outputs.build_number }}
+      run: scripts/build-release-notes.sh
+
+    - name: Archive the Sparkle release notes
+      uses: actions/upload-artifact@v7
+      with:
+        path: build/release-notes-*.html
+        archive: false
+        if-no-files-found: error
+        retention-days: 1
+
+    - name: Archive the GitHub release notes
+      uses: actions/upload-artifact@v7
+      with:
+        path: build/release-notes-*.md
+        archive: false
+        if-no-files-found: error
+        retention-days: 1
+
   tools-build:
     runs-on: ubuntu-26.04
     env:
@@ -145,18 +167,24 @@ jobs:
         if-no-files-found: error
         retention-days: 1
 
-    - name: Archive the build directory
+    - name: Archive the symbols
       uses: actions/upload-artifact@v7
       with:
-        path: build/build-*.zip
+        path: build/symbols-*.zip
         archive: false
         if-no-files-found: error
         retention-days: 1
 
+    - name: Archive the build directory
+      if: failure()
+      uses: actions/upload-artifact@v7
+      with:
+        name: build-${{ env.VERSION_NUMBER }}-${{ env.BUILD_NUMBER }}
+        path: build
+        retention-days: 1
+
   website-build:
     needs:
-    - macos-test
-    - macos-build
     - generate-version-number
 
     runs-on: ubuntu-26.04
@@ -211,24 +239,40 @@ jobs:
         if-no-files-found: error
         retention-days: 1
 
-    - name: Upload Pages artifact
-      uses: actions/upload-pages-artifact@v5
+  collect:
+    needs:
+    - generate-version-number
+    - tools-build
+    - macos-test
+    - macos-build
+    - website-build
 
-  website-deploy:
-    needs: website-build
     runs-on: ubuntu-26.04
 
-    if: false
-
-    permissions:
-      pages: write
-      id-token: write
-
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    env:
+      VERSION_NUMBER: ${{ needs.generate-version-number.outputs.version_number }}
+      BUILD_NUMBER: ${{ needs.generate-version-number.outputs.build_number }}
 
     steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v5
+
+    - name: Checkout repository
+      uses: actions/checkout@v7
+
+    - name: Download the build artifacts
+      uses: actions/download-artifact@v8
+      with:
+        path: build
+        pattern: "*-${{ env.VERSION_NUMBER }}-${{ env.BUILD_NUMBER }}.*"
+        merge-multiple: true
+        skip-decompress: true
+
+    - name: Collect the release
+      run: scripts/collect-release.sh
+
+    - name: Archive the release
+      uses: actions/upload-artifact@v7
+      with:
+        path: build/release-*.zip
+        archive: false
+        if-no-files-found: error
+        retention-days: ${{ github.ref == 'refs/heads/main' && 7 || 1 }}

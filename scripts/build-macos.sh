@@ -75,10 +75,7 @@ zip --symlinks -r "$RELEASE_ZIP_BASENAME" "Reconnect.app"
 rm -r "Reconnect.app"
 popd
 
-# Archive the build directory.
-cd "$ROOT_DIRECTORY"
-ZIP_BASENAME="build-$VERSION_NUMBER-$BUILD_NUMBER.zip"
-ZIP_PATH="$BUILD_DIRECTORY/$ZIP_BASENAME"
-pushd "$BUILD_DIRECTORY"
-zip -r "$ZIP_BASENAME" .
+# Archive the symbols.
+pushd "$ARCHIVE_PATH"
+zip -r "$BUILD_DIRECTORY/symbols-$VERSION_NUMBER-$BUILD_NUMBER.zip" "dSYMs"
 popd
