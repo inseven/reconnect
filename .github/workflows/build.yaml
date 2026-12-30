@@ -241,9 +241,6 @@ jobs:
         if-no-files-found: error
         retention-days: 1
 
-    - name: Upload Pages artifact
-      uses: actions/upload-pages-artifact@v5
-
   collect:
     needs:
     - generate-version-number
@@ -281,22 +278,3 @@ jobs:
         archive: false
         if-no-files-found: error
         retention-days: ${{ github.ref == 'refs/heads/main' && 7 || 1 }}
-
-  website-deploy:
-    needs: website-build
-    runs-on: ubuntu-26.04
-
-    if: false
-
-    permissions:
-      pages: write
-      id-token: write
-
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v5
