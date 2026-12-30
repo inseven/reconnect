@@ -1,0 +1,87 @@
+{
+  "originHash" : "46f9f389791400d32efbe53641825c6f0d4663c5a97512a744529a22f97af85d",
+  "pins" : [
+    {
+      "identity" : "clicore",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/smittytone/clicore",
+      "state" : {
+        "revision" : "c9469893f8b6593aacd97c38473a4c63a2e57a87",
+        "version" : "0.9.1"
+      }
+    },
+    {
+      "identity" : "diligence",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/inseven/diligence.git",
+      "state" : {
+        "revision" : "66763531c4b05d2768ad03776ca4a0a8ac4c4513",
+        "version" : "2.0.2"
+      }
+    },
+    {
+      "identity" : "glitter",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/inseven/glitter.git",
+      "state" : {
+        "revision" : "d1438b3f94001f14a0d397ba70f789bdf42f2d70",
+        "version" : "0.1.10"
+      }
+    },
+    {
+      "identity" : "interact",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/inseven/interact.git",
+      "state" : {
+        "revision" : "af3b35192f7f1b07ce49486152cfe1af23495274",
+        "version" : "3.10.8"
+      }
+    },
+    {
+      "identity" : "licensable",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/inseven/licensable",
+      "state" : {
+        "revision" : "71a2e900833316ea7bc8a29205c374a628be7784",
+        "version" : "0.1.2"
+      }
+    },
+    {
+      "identity" : "sparkle",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/sparkle-project/Sparkle",
+      "state" : {
+        "revision" : "7653e0fd5fedeac1951de8059ca891396f8b808c",
+        "version" : "2.11.1"
+      }
+    },
+    {
+      "identity" : "swift-algorithms",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/apple/swift-algorithms.git",
+      "state" : {
+        "revision" : "87e50f483c54e6efd60e885f7f5aa946cee68023",
+        "version" : "1.2.1"
+      }
+    },
+    {
+      "identity" : "swift-numerics",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/apple/swift-numerics.git",
+      "state" : {
+        "revision" : "0c0290ff6b24942dadb83a929ffaaa1481df04a2",
+        "version" : "1.1.1"
+      }
+    },
+    {
+      "identity" : "word2text",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/smittytone/Word2Text.git",
+      "state" : {
+        "revision" : "66a6d28930e3970ebbe972684bde1e72147adb55",
+        "version" : "0.4.1"
+      }
+    }
+  ],
+  "version" : 3
+}

@@ -30,4 +30,4 @@ SOURCE_DIRECTORY="$ROOT_DIRECTORY/macos"
 cd "$SOURCE_DIRECTORY"
 
 # Test ReconnectCore.
-swift test --package-path ReconnectCore
+swift test --package-path ReconnectCore --only-use-versions-from-resolved-file
