@@ -18,37 +18,22 @@
 
 import SwiftUI
 
-import Interact
-
 import ReconnectCore
 
-struct MainMenu: View {
-
-    @Environment(\.openURL) private var openURL
+struct StatusIcon: View {
 
     @Environment(ApplicationModel.self) var applicationModel
 
-    @ObservedObject var application = Application.shared
-
     var body: some View {
-        @Bindable var applicationModel = applicationModel
-        Button("My Psion...", systemImage: "folder") {
-            applicationModel.openReconnect(.browser)
-        }
-        Divider()
-        Button("About...", systemImage: "info.circle") {
-            applicationModel.openReconnect(.about)
-        }
-        Button("Settings...", systemImage: "gear") {
-            applicationModel.openReconnect(.settings)
-        }
-        Divider()
-        Button("Check for Updates...", systemImage: "square.and.arrow.down") {
-            applicationModel.openReconnect(.update)
-        }
-        Divider()
-        Button("Quit", systemImage: "xmark.rectangle") {
-            applicationModel.quit()
+        if !applicationModel.hasUsableSerialDevices {
+            Image("StatusUnknown")
+                .interpolation(.none)
+        } else if applicationModel.isDeviceConnected || applicationModel.isConnecting {
+            Image("StatusConnected")
+                .interpolation(.none)
+        } else {
+            Image("StatusDisconnected")
+                .interpolation(.none)
         }
     }
 

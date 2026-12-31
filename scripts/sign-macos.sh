@@ -50,7 +50,6 @@ ditto -x -k "$INPUT_PATH" "$OUTPUT_DIRECTORY"
 
 SPARKLE_PATH="$APP_PATH/Contents/Frameworks/Sparkle.framework"
 PREVIEWS_PATH="$APP_PATH/Contents/PlugIns/ReconnectPreviews.appex"
-MENU_PATH="$APP_PATH/Contents/Library/LoginItems/Reconnect Menu.app"
 
 function sign {
     codesign --force --timestamp --options runtime --sign "$SIGNING_IDENTITY" "$@"
@@ -84,11 +83,9 @@ function prepare_bundle {
 
 BUNDLE_ID="uk.co.jbmorley.reconnect.apps.apple"
 prepare_bundle Reconnect "$BUNDLE_ID" Reconnect_Developer_ID_Profile.provisionprofile "$APP_PATH"
-prepare_bundle ReconnectMenu "$BUNDLE_ID.menu" Reconnect_Menu_Developer_ID_Profile.provisionprofile "$MENU_PATH"
 prepare_bundle ReconnectPreviews "$BUNDLE_ID.previews" Reconnect_Previews_Developer_ID_Profile.provisionprofile "$PREVIEWS_PATH"
 
-# These have no profile, but previous releases included these entitlements (reconnectd has no bundle identifier).
-add_entitlement reconnectd com.apple.application-identifier "$TEAM_ID."
+# This has no profile, but previous releases included this entitlement.
 add_entitlement Autoupdate com.apple.application-identifier org.sparkle-project.Sparkle.Autoupdate
 
 # Sign from the inside out; each signature seals the code nested within it.
@@ -97,8 +94,6 @@ sign "$SPARKLE_PATH/Versions/B/XPCServices/Downloader.xpc"
 sign --entitlements "$TEMPORARY_DIRECTORY/Autoupdate.entitlements" "$SPARKLE_PATH/Versions/B/Autoupdate"
 sign "$SPARKLE_PATH/Versions/B/Updater.app"
 sign "$SPARKLE_PATH"
-sign --identifier reconnectd --entitlements "$TEMPORARY_DIRECTORY/reconnectd.entitlements" "$MENU_PATH/Contents/Resources/reconnectd"
-sign --entitlements "$TEMPORARY_DIRECTORY/ReconnectMenu.entitlements" "$MENU_PATH"
 sign --entitlements "$TEMPORARY_DIRECTORY/ReconnectPreviews.entitlements" "$PREVIEWS_PATH"
 sign --entitlements "$TEMPORARY_DIRECTORY/Reconnect.entitlements" "$APP_PATH"
 

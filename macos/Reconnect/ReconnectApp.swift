@@ -32,6 +32,14 @@ struct ReconnectApp: App {
         BrowserWindow(applicationModel: appDelegate.applicationModel,
                       libraryModel: appDelegate.applicationModel.libraryModel,
                       navigationModel: appDelegate.applicationModel.navigationModel)
+        
+        MenuBarExtra {
+            MainMenu()
+                .environment(appDelegate.applicationModel)
+        } label: {
+            StatusIcon()
+                .environment(appDelegate.applicationModel)
+        }
 
         TransfersWindow()
             .environment(appDelegate.applicationModel)
@@ -71,7 +79,7 @@ struct ReconnectApp: App {
             (.reconnect)
         }
         .handlesExternalEvents(matching: [.about])
-
+        
     }
 
 }

@@ -18,24 +18,32 @@
 
 import SwiftUI
 
+import Diligence
+import Glitter
+import Interact
+
 import ReconnectCore
 
-@main @MainActor
-struct ReconnectMenuApp: App {
+struct MainMenu: View {
 
-    @NSApplicationDelegateAdaptor private var appDelegate: AppDelegate
+    @Environment(\.openWindow) private var openWindow
 
-    @State var applicationModel = ApplicationModel()
+    @Environment(ApplicationModel.self) var applicationModel
 
-    var body: some Scene {
-
-        MenuBarExtra {
-            MainMenu()
-                .environment(applicationModel)
-        } label: {
-            StatusIcon()
-                .environment(applicationModel)
+    var body: some View {
+        Button("My Psion...", systemImage: "folder") {
+            openWindow(id: BrowserWindow.id)
         }
-
+        Divider()
+        AboutLink()
+        SettingsLink()
+            .modernMenuLabelAppearance()
+        Divider()
+        UpdateLink(updater: applicationModel.updaterController.updater)
+        Divider()
+        Button("Quit", systemImage: "xmark.rectangle") {
+            NSApp.terminate(nil)
+        }
     }
+
 }

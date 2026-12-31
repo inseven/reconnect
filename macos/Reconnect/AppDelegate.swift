@@ -36,7 +36,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
         }
     }
-
+    
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         guard !applicationModel.longRunningOperations.isEmpty else {
             return .terminateNow
@@ -49,12 +49,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         alert.alertStyle = .warning
         let response = alert.runModal()
         return response == .alertFirstButtonReturn ? .terminateNow : .terminateCancel
-    }
-
-    func applicationWillTerminate(_ notification: Notification) {
-        if !applicationModel.openAtLogin {
-            applicationModel.terminateRunningMenuApplications()
-        }
     }
 
 }

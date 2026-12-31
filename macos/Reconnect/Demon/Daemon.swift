@@ -23,15 +23,26 @@ import Interact
 
 import ReconnectCore
 
+// Callbacks on main.
+@MainActor protocol DaemonDelegate: NSObject {
+    
+    func daemon(_ daemon: Daemon, setSerialDevices devices: [SerialDevice])
+    func deviceDidConnect(_ connectionDetails: DeviceConnectionDetails)
+    func deviceDidDisconnect(_ connectionDetails: DeviceConnectionDetails)
+    
+}
+
+@MainActor
 class Daemon: NSObject {
 
     enum SettingsKey: String {
         case knownDevices
     }
+    
+    weak var delegate: (any DaemonDelegate)? = nil
 
-    private let logger = Logger(subsystem: "reconnectd", category: "Daemon")
+    private let logger = Logger(subsystem: "Reconnect", category: "Daemon")
     private let settings = KeyedDefaults<SettingsKey>()
-    private let listener = NSXPCListener(machServiceName: .daemonSericeName)
     private let serialDeviceMonitor = SerialDeviceMonitor()
     private let sessionManager = SessionManager()
 
@@ -49,8 +60,6 @@ class Daemon: NSObject {
     }
 
     // Synchronized on main thread.
-    private var connections: [NSXPCConnection] = []
-    private var count: Int = 0
     private var connectedSerialDevices: Set<String> = []
     private var knownSerialDevices: [String: SerialDeviceConfiguration] = [:] {
         didSet {
@@ -65,7 +74,6 @@ class Daemon: NSObject {
 
     override init() {
         super.init()
-        listener.delegate = self
         serialDeviceMonitor.delegate = self
         sessionManager.delegate = self
         do {
@@ -77,56 +85,18 @@ class Daemon: NSObject {
     }
 
     func start() {
-        logger.notice("Starting reconnectd...")
-        listener.resume()
+        logger.notice("Starting...")
         serialDeviceMonitor.start()
-        ping()
     }
 
-    func ping() {
+    fileprivate func updateConnectedSerialDevices() {
         dispatchPrecondition(condition: .onQueue(.main))
-
-        // Ensure we always schedule another ping.
-        // TODO: We should do this with a scheduled timer.
-        defer {
-            DispatchQueue.main.asyncAfter(deadline: .now() + .seconds(10)) {
-                self.ping()
-            }
-        }
-
-        count = count + 1
-        guard !connections.isEmpty else {
-            return
-        }
-        logger.notice("Sending client keepalive (\(self.count))...")
-        for connection in connections {
-            guard let proxy = connection.remoteObjectProxy as? DaemonClientInterface else {
-                continue
-            }
-            proxy.keepalive(count: count)
+        DispatchQueue.main.async { [delegate, serialDevices] in
+            delegate?.daemon(self, setSerialDevices: serialDevices)
         }
     }
 
-    fileprivate func withConnections(perform: (_ proxy: DaemonClientInterface) -> Void) {
-        for connection in connections {
-            guard let proxy = connection.remoteObjectProxy as? DaemonClientInterface else {
-                logger.error("Failed to get remote proxy for update.")
-                continue
-            }
-            perform(proxy)
-        }
-    }
-
-    func updateConnectedSerialDevices() {
-        dispatchPrecondition(condition: .onQueue(.main))
-        let count = connections.count
-        logger.notice("Sending updated serial devices to \(count) clients...")
-        withConnections { proxy in
-            proxy.setSerialDevices(serialDevices)
-        }
-    }
-
-    func reconfigureSessionManager() {
+    fileprivate func reconfigureSessionManager() {
         dispatchPrecondition(condition: .onQueue(.main))
 
         let activeDeviceConfigurations = self.knownSerialDevices
@@ -142,46 +112,15 @@ class Daemon: NSObject {
 
         sessionManager.update(activeDeviceConfigurations)
     }
-
-}
-
-extension Daemon: NSXPCListenerDelegate {
-
-    @objc
-    func listener(_ listener: NSXPCListener, shouldAcceptNewConnection newConnection: NSXPCConnection) -> Bool {
-        dispatchPrecondition(condition: .notOnQueue(.main))
-
-        logger.notice("New XPC connection...")
-        newConnection.exportedInterface = NSXPCInterface(with: DaemonInterface.self)
-        newConnection.remoteObjectInterface = NSXPCInterface(with: DaemonClientInterface.self)
-        newConnection.exportedObject = self
-        newConnection.invalidationHandler = { [weak self] in
-            dispatchPrecondition(condition: .notOnQueue(.main))
-            DispatchQueue.main.sync {
-                self?.connections.removeAll { $0.isEqual(newConnection) }
-                self?.reconfigureSessionManager()
-            }
+    
+    func configureSerialDevice(path: String, configuration: SerialDeviceConfiguration) {
+        dispatchPrecondition(condition: .onQueue(.main))
+        logger.notice("Configure serial device (path = '\(path)', configuration = \(configuration))...")
+        DispatchQueue.main.async {
+            self.knownSerialDevices[path] = configuration
+            self.reconfigureSessionManager()
+            self.updateConnectedSerialDevices()
         }
-        newConnection.resume()
-
-        DispatchQueue.main.sync {
-            self.connections.append(newConnection)
-            guard let proxy = newConnection.remoteObjectProxy as? DaemonClientInterface else {
-                logger.error("Failed to get remote proxy for new connection.")
-                return
-            }
-
-            // Send the current state.
-            proxy.setSerialDevices(serialDevices)
-            for connectionDetails in connectedDevices {
-                proxy.deviceDidConnect(connectionDetails)
-            }
-
-            // Update the session manager state.
-            reconfigureSessionManager()
-        }
-
-        return true
     }
 
 }
@@ -225,8 +164,8 @@ extension Daemon: NCPDelegate {
             connectedDevices.insert(connectionDetails)
             let count = connectedDevices.count
             logger.notice("\(count) connected devices")
-            withConnections { proxy in
-                proxy.deviceDidConnect(connectionDetails)
+            DispatchQueue.main.async { [delegate] in
+                delegate?.deviceDidConnect(connectionDetails)
             }
         } else {
             logger.notice("Device disconnected on port \(ncp.port).")
@@ -236,29 +175,9 @@ extension Daemon: NCPDelegate {
             connectedDevices.remove(connectionDetails)
             let count = connectedDevices.count
             logger.notice("\(count) connected devices")
-            withConnections { proxy in
-                proxy.deviceDidDisconnect(connectionDetails)
+            DispatchQueue.main.async { [delegate] in
+                delegate?.deviceDidDisconnect(connectionDetails)
             }
-        }
-    }
-
-}
-
-extension Daemon: DaemonInterface {
-
-    public func connect(reply: @escaping (DaemonInfo) -> Void) {
-        logger.notice("Received connection message from client.")
-        let info = DaemonInfo(version: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String,
-                              buildNumber: Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String)
-        reply(info)
-    }
-
-    func configureSerialDevice(path: String, configuration: SerialDeviceConfiguration) {
-        logger.notice("Configure serial device (path = '\(path)', configuration = \(configuration))...")
-        DispatchQueue.main.async {
-            self.knownSerialDevices[path] = configuration
-            self.reconfigureSessionManager()
-            self.updateConnectedSerialDevices()
         }
     }
 

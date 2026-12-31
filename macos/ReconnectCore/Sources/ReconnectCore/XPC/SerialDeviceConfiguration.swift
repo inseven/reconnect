@@ -18,12 +18,11 @@
 
 import Foundation
 
-public class SerialDeviceConfiguration: NSObject, NSSecureCoding, Codable {
+public class SerialDeviceConfiguration: NSObject, Codable {
 
     public static let availableBaudRates: [Int32] = [
         -1,
          300,
-         600,
          1200,
          2400,
          4800,
@@ -33,13 +32,6 @@ public class SerialDeviceConfiguration: NSObject, NSSecureCoding, Codable {
          57600,
          115200,
     ]
-
-    enum CodingKeys: String, CodingKey {
-        case isEnabled
-        case baudRate
-    }
-
-    public static let supportsSecureCoding: Bool = true
 
     public override var debugDescription: String {
         return "{isEnabled = \(isEnabled), baudRate = \(baudRate)}"
@@ -57,16 +49,6 @@ public class SerialDeviceConfiguration: NSObject, NSSecureCoding, Codable {
     public init(isEnabled: Bool = false, baudRate: Int32 = -1) {
         self.isEnabled = isEnabled
         self.baudRate = baudRate
-    }
-
-    public required init?(coder: NSCoder) {
-        self.isEnabled = coder.decodeBool(forKey: CodingKeys.isEnabled.rawValue)
-        self.baudRate = coder.decodeInt32(forKey: CodingKeys.baudRate.rawValue)
-    }
-
-    public func encode(with coder: NSCoder) {
-        coder.encode(isEnabled, forKey: CodingKeys.isEnabled.rawValue)
-        coder.encode(baudRate, forKey: CodingKeys.baudRate.rawValue)
     }
 
     public override func isEqual(_ object: Any?) -> Bool {

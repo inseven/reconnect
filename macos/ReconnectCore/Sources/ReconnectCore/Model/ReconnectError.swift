@@ -29,7 +29,6 @@ public enum ReconnectError: Error {
     case invalidSisFile
     case invalidFileReference
     case missingTools
-    case invalidDaemonProxy
     case configurationDencodeError
     case configurationEncodeError
     case cancelled
@@ -65,8 +64,6 @@ extension ReconnectError: LocalizedError {
             return "Invalid file reference."
         case .missingTools:
             return "The Reconnect Tools are not installed on your Psion."
-        case .invalidDaemonProxy:
-            return "Failed to get daemon proxy."
         case .configurationDencodeError:
             return "Failed to decode device configuration."
         case .configurationEncodeError:
@@ -141,8 +138,6 @@ extension ReconnectError {
         case .invalidFileReference:
             return PLPToolsError.E_PSI_GEN_FAIL.rawValue
         case .missingTools:
-            return PLPToolsError.E_PSI_GEN_FAIL.rawValue
-        case .invalidDaemonProxy:
             return PLPToolsError.E_PSI_GEN_FAIL.rawValue
         case .configurationDencodeError:
             return PLPToolsError.E_PSI_GEN_FAIL.rawValue
