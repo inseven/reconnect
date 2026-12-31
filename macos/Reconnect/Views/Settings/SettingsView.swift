@@ -39,12 +39,7 @@ struct SettingsView: View {
             Form {
                 LabeledContent {
                     VStack(alignment: .leading) {
-                        Toggle("Run in background", isOn: $applicationModel.openAtLogin)
-                        Text("Keep Reconnect running in the menu bar and start at login to automatically connect to your Psion and perform housekeeping tasks.")
-                            .multilineTextAlignment(.leading)
-                            .font(.footnote)
-                            .frame(width: 300, alignment: .leading)
-                            .fixedSize(horizontal: false, vertical: true)
+                        Toggle("Open at Login", isOn: $applicationModel.openAtLogin)
                     }
                 } label: {
                     Text("Reconnect Menu:")
@@ -118,30 +113,25 @@ struct SettingsView: View {
             .tag(SettingsSection.conversions)
 
             VStack {
-                if applicationModel.isDaemonConnected {
-                    if applicationModel.serialDevices.isEmpty {
-                        Text("No serial devices connected.")
-                    } else {
-                        Table(applicationModel.serialDevices) {
-                            TableColumn("Name") { device in
-                                Text(device.path)
-                                    .foregroundStyle(device.isAvailable ? .primary : .secondary)
-                            }
-                            .width(ideal: 300)
-                            TableColumn("Enabled") { device in
-                                SerialDeviceEnableToggle(device: device)
-                                    .environment(applicationModel)
-                            }
-                            TableColumn("Baud Rate") { device in
-                                SerialDeviceBaudRatePicker(device: device)
-                                    .environment(applicationModel)
-                            }
-                        }
-                        .frame(minHeight: 300)
-                    }
+                if applicationModel.serialDevices.isEmpty {
+                    Text("No serial devices connected.")
                 } else {
-                    Text("Unable to connect to reconnectd.")
-                        .foregroundStyle(.secondary)
+                    Table(applicationModel.serialDevices) {
+                        TableColumn("Name") { device in
+                            Text(device.path)
+                                .foregroundStyle(device.isAvailable ? .primary : .secondary)
+                        }
+                        .width(ideal: 300)
+                        TableColumn("Enabled") { device in
+                            SerialDeviceEnableToggle(device: device)
+                                .environment(applicationModel)
+                        }
+                        TableColumn("Baud Rate") { device in
+                            SerialDeviceBaudRatePicker(device: device)
+                                .environment(applicationModel)
+                        }
+                    }
+                    .frame(minHeight: 300)
                 }
             }
             .scenePadding()

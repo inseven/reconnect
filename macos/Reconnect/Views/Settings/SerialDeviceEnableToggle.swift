@@ -41,15 +41,7 @@ struct SerialDeviceEnableToggle: View {
             let configuration = device
                 .configuration
                 .setting(isEnabled: enabled)
-            applicationModel.daemonClient.configureSerialDevice(path: device.path,
-                                                                configuration: configuration) { result in
-                guard case .failure(let error) = result else {
-                    return
-                }
-                DispatchQueue.main.async {
-                    self.error = error
-                }
-            }
+            applicationModel.daemon.configureSerialDevice(path: device.path, configuration: configuration)
         }
     }
 

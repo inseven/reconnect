@@ -1,6 +1,6 @@
 // Reconnect -- Psion connectivity for macOS
 //
-// Copyright (C) 2024-2026 Jason Morley
+// Copyright (C) 2026 Jason Morley
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -17,25 +17,29 @@
 // Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 import SwiftUI
-
+import Diligence
+import Glitter
+import Interact
 import ReconnectCore
 
-@main @MainActor
-struct ReconnectMenuApp: App {
-
-    @NSApplicationDelegateAdaptor private var appDelegate: AppDelegate
-
-    @State var applicationModel = ApplicationModel()
-
-    var body: some Scene {
-
-        MenuBarExtra {
-            MainMenu()
-                .environment(applicationModel)
-        } label: {
-            StatusIcon()
-                .environment(applicationModel)
+fileprivate struct ModernMenuLabelAppearance: ViewModifier {
+    
+    func body(content: Content) -> some View {
+        if #available(macOS 27, *) {
+            content
+                .labelStyle(.titleOnly)
+        } else {
+            content
+                .labelStyle(.titleAndIcon)
         }
-
     }
+    
+}
+
+extension View {
+    
+    func modernMenuLabelAppearance() -> some View {
+        return self.modifier(ModernMenuLabelAppearance())
+    }
+    
 }

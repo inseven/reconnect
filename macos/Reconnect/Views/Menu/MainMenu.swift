@@ -16,8 +16,37 @@
 // along with this program; if not, write to the Free Software
 // Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
-import Foundation
+import SwiftUI
 
-let daemon = Daemon()
-daemon.start()
-RunLoop.main.run()
+import Diligence
+import Glitter
+import Interact
+
+import ReconnectCore
+
+struct MainMenu: View {
+
+    @Environment(\.openWindow) private var openWindow
+
+    @Environment(ApplicationModel.self) var applicationModel
+
+    @ObservedObject var application = Application.shared
+
+    var body: some View {
+        @Bindable var applicationModel = applicationModel
+        Button("My Psion...", systemImage: "folder") {
+            openWindow(id: BrowserWindow.id)
+        }
+        Divider()
+        AboutLink()
+        SettingsLink()
+            .modernMenuLabelAppearance()
+        Divider()
+        UpdateLink(updater: applicationModel.updaterController.updater)
+        Divider()
+        Button("Quit", systemImage: "xmark.rectangle") {
+            NSApp.terminate(nil)
+        }
+    }
+
+}

@@ -25,7 +25,7 @@ class SessionManager: NSObject {
 
     public weak var delegate: NCPDelegate? = nil
 
-    private let logger = Logger(subsystem: "reconnectd", category: "SessionManager")
+    private let logger = Logger(subsystem: "Reconnect", category: "SessionManager")
     private let workQueue = DispatchQueue(label: "SessionManager.workQueue", qos: .userInteractive)
 
     private var sessions: [NCP.DeviceConfiguration: NCP] = [:]  // Synchronized on workQueue.

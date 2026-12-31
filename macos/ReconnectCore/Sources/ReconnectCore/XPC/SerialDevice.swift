@@ -18,15 +18,7 @@
 
 import Foundation
 
-public class SerialDevice: NSObject, NSSecureCoding, Identifiable {
-
-    enum CodingKeys: String {
-        case path
-        case isAvailable
-        case configuration
-    }
-
-    public static let supportsSecureCoding = true
+public class SerialDevice: NSObject, Identifiable {
 
     public var id: String {
         return path
@@ -52,27 +44,6 @@ public class SerialDevice: NSObject, NSSecureCoding, Identifiable {
         self.path = path
         self.isAvailable = isAvailable
         self.configuration = configuration
-    }
-
-    public required init?(coder: NSCoder) {
-        guard
-            let path = coder.decodeObject(of: NSString.self, forKey: CodingKeys.path.rawValue) as String?,
-            coder.containsValue(forKey: CodingKeys.isAvailable.rawValue),
-            let configuration = coder.decodeObject(of: SerialDeviceConfiguration.self,
-                                                   forKey: CodingKeys.configuration.rawValue)
-        else {
-            return nil
-        }
-        let isAvailable = coder.decodeBool(forKey: CodingKeys.isAvailable.rawValue)
-        self.path = path
-        self.isAvailable = isAvailable
-        self.configuration = configuration
-    }
-
-    public func encode(with coder: NSCoder) {
-        coder.encode(path, forKey: CodingKeys.path.rawValue)
-        coder.encode(isAvailable, forKey: CodingKeys.isAvailable.rawValue)
-        coder.encode(configuration, forKey: CodingKeys.configuration.rawValue)
     }
 
     public override func isEqual(_ object: Any?) -> Bool {

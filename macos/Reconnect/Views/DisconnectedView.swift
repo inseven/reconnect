@@ -23,17 +23,7 @@ struct DisconnectedView: View {
     @Environment(ApplicationModel.self) private var applicationModel
 
     var body: some View {
-        if !applicationModel.isDaemonConnected {
-            if applicationModel.launching {
-                ProgressView()
-            } else {
-                ContentUnavailableView {
-                    Label("Daemon Not Running", systemImage: "exclamationmark.octagon")
-                } description: {
-                    Text("Reconnect is unable to connect to reconnectd. This manages the serial connection and allows both the main Reconnect and menu bar apps to talk to your Psion. Restarting your computer might help.")
-                }
-            }
-        } else if !applicationModel.hasUsableSerialDevices {
+        if !applicationModel.hasUsableSerialDevices {
             ContentUnavailableView {
                 Label("Not Connected", systemImage: "cable.connector.slash")
             } description: {

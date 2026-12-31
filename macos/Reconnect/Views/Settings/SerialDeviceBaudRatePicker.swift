@@ -24,8 +24,6 @@ struct SerialDeviceBaudRatePicker: View {
 
     @Environment(ApplicationModel.self) private var applicationModel
 
-    @State var error: Error? = nil
-
     let device: SerialDevice
 
     init(device: SerialDevice) {
@@ -47,15 +45,7 @@ struct SerialDeviceBaudRatePicker: View {
         } set: { baudRate in
             let configuration = device
                 .configuration.setting(baudRate: baudRate)
-            applicationModel.daemonClient.configureSerialDevice(path: device.path,
-                                                                configuration: configuration) { result in
-                guard case .failure(let error) = result else {
-                    return
-                }
-                DispatchQueue.main.async {
-                    self.error = error
-                }
-            }
+            applicationModel.daemon.configureSerialDevice(path: device.path, configuration: configuration)
         }
     }
 
