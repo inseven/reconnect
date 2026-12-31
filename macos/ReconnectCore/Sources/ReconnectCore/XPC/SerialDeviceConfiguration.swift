@@ -23,7 +23,6 @@ public class SerialDeviceConfiguration: NSObject, Codable {
     public static let availableBaudRates: [Int32] = [
         -1,
          300,
-         600,
          1200,
          2400,
          4800,
