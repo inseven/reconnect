@@ -10,7 +10,15 @@ Psion connectivity for macOS.
 
 We invite and welcome contributions! There's a pretty comprehensive list of [issues](https://github.com/inseven/reconnect/issues) to get you started, and our documentation is always in need of some care and attention.
 
+We require that all code, pull requests, and issues are human-authored (not vibe-coded) and that contributors have undertaken due diligence to ensure they are legally able to assert copyright and grant usage rights. Please endeavor to keep changes small and reviewable. We will close pull requests and issues that violate this policy. This is intended to ensure the quality, sustainability and on-going security and longevity of the plptools project.
+
 Please recognize Reconnect is a labour of love, and be respectful of others in your communications. We will not accept racism, sexism, or any form of discrimination in our community.
+
+## AI
+
+Reconnect is human-authored and all code has been human-reviewed. Generative AI (namely [Claude Code](https://claude.com/product/claude-code)) has been used to assist with security reviews, hardening, supply-chain vulnerability risk mitigations, and release process tooling.
+
+Reconnect is developed using operating systems (macOS, iOS, and Linux) known to be created in part using AI. Services such as [Claude](https://claude.com/) were used for research purposes.
 
 ## License
 

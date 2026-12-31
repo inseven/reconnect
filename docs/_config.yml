@@ -12,11 +12,11 @@ navigation:
   - title: Reconnect
     href: /
   - title: Documentation
-    href: /docs
+    href: /docs/
   - title: Releases
-    href: /releases
+    href: /releases/
   - title: Source
-    href: https://github.com/inseven/reconnect
+    href: https://github.com/inseven/reconnect/
   - title: More
     href: https://jbmorley.co.uk/software/
   - title: Donate ❤️
@@ -24,11 +24,13 @@ navigation:
 
 footer:
   - title: Privacy Policy
-    href: /privacy-policy
+    href: /privacy-policy/
+  - title: AI
+    href: /ai/
   - title: Support
-    href: /support
+    href: /support/
   - title: License
-    href: /license
+    href: /license/
 
 destination: ../_site
 
