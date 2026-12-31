@@ -1,9 +1,12 @@
 CONTAINER = scripts/container.sh
 
-.PHONY: release-metadata website app
+.PHONY: release-metadata tools website app
 
 release-metadata:
 	$(CONTAINER) containers/generate-release-metadata scripts/generate-release-metadata.sh
+
+tools:
+	$(CONTAINER) containers/tools-build scripts/build-reconnect-tools.sh
 
 website: release-metadata
 	$(CONTAINER) containers/website-build scripts/build-website.sh

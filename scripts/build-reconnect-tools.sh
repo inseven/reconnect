@@ -27,7 +27,6 @@ ROOT_DIRECTORY="$( cd "$( dirname "$( dirname "${BASH_SOURCE[0]}" )" )" &> /dev/
 TOOLS_DIRECTORY="$ROOT_DIRECTORY/tools"
 EPOC16_TOOLS_DIRECTORY="$TOOLS_DIRECTORY/epoc16"
 
-export PATH="$PATH:$ROOT_DIRECTORY/sdks/sibo/bin"
 export PATH="$PATH:$ROOT_DIRECTORY/macos/dependencies/opolua/bin"
 
 cd "$EPOC16_TOOLS_DIRECTORY/scrnshot"

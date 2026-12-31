@@ -1,6 +1,0 @@
-[tools]
-
-lua = "5.5.1"
-
-"github:sparkle-project/Sparkle" = { version = "2.10.1", asset_pattern = "Sparkle-*.tar.xz", bin_path = "bin" }
-
