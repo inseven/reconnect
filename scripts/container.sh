@@ -20,15 +20,27 @@
 
 # Build a container and run a command in it.
 #
-# Usage: container.sh containers/<container> <command> [<argument>...]
+# Usage: container.sh [--env <name>]... containers/<container> <command> [<argument>...]
 #
 # The repository is mounted at /workspace, with a read-only .git to prevent containers from installing hooks.
+# Environment variables are only available in the container if they're named with --env.
 
 set -e
 set -o pipefail
 set -u
 
 ROOT_DIRECTORY="$( cd "$( dirname "$( dirname "${BASH_SOURCE[0]}" )" )" &> /dev/null && pwd )"
+
+RUN_ARGUMENTS=(
+    --rm
+    --user "$(id -u):$(id -g)"
+    --volume "$ROOT_DIRECTORY:/workspace"
+    --volume "$ROOT_DIRECTORY/.git:/workspace/.git:ro"
+)
+while [ "$1" = "--env" ] ; do
+    RUN_ARGUMENTS+=(--env "$2")
+    shift 2
+done
 
 CONTAINER_DIRECTORY="$1"
 shift
@@ -43,10 +55,4 @@ fi
 
 "$DOCKER" build --tag "$IMAGE" "$CONTAINER_DIRECTORY" >&2
 
-"$DOCKER" run \
-    --rm \
-    --user "$(id -u):$(id -g)" \
-    --volume "$ROOT_DIRECTORY:/workspace" \
-    --volume "$ROOT_DIRECTORY/.git:/workspace/.git:ro" \
-    "$IMAGE" \
-    "$@"
+"$DOCKER" run "${RUN_ARGUMENTS[@]}" "$IMAGE" "$@"
