@@ -24,22 +24,16 @@ set -e
 set -o pipefail
 set -u
 
-: "${GITHUB_TOKEN:?}"
+LIB_DIRECTORY="$( cd "$( dirname "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )"
+source "$LIB_DIRECTORY/github-api.sh"
 
-ROOT_DIRECTORY="$( cd "$( dirname "$( dirname "${BASH_SOURCE[0]}" )" )" &> /dev/null && pwd )"
+ROOT_DIRECTORY="$( cd "$( dirname "${BASH_SOURCE[0]}" )/../.." &> /dev/null && pwd )"
 RELEASE_DIRECTORY="$ROOT_DIRECTORY/build/release"
 
 API_URL="https://api.github.com/repos/inseven/reconnect/actions"
 
 TEMPORARY_DIRECTORY=$(mktemp -d)
 trap 'rm -rf "$TEMPORARY_DIRECTORY"' EXIT
-
-# Pass the token in a file descriptor to keep it out of the process list.
-function github {
-    curl --fail --show-error --location \
-        --config <(printf 'header = "Authorization: Bearer %s"\n' "$GITHUB_TOKEN") \
-        "$@"
-}
 
 # Find the most recent builds, ignoring any with expired releases.
 RELEASES_PATH="$TEMPORARY_DIRECTORY/releases.json"
