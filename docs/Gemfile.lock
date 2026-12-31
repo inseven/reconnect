@@ -29,10 +29,14 @@ GEM
     eventmachine (1.2.7)
     exifr (1.5.1)
     fastimage (2.4.3)
+    ffi (1.17.4-aarch64-linux-gnu)
     ffi (1.17.4-arm64-darwin)
     ffi (1.17.4-x86_64-darwin)
     ffi (1.17.4-x86_64-linux-gnu)
     forwardable-extended (2.6.0)
+    google-protobuf (4.36.2-aarch64-linux-gnu)
+      bigdecimal
+      rake (~> 13.3)
     google-protobuf (4.36.2-arm64-darwin)
       bigdecimal
       rake (~> 13.3)
@@ -94,6 +98,8 @@ GEM
       rb-inotify (~> 0.9, >= 0.9.10)
     logger (1.7.0)
     mercenary (0.4.0)
+    nokogiri (1.19.7-aarch64-linux-gnu)
+      racc (~> 1.4)
     nokogiri (1.19.7-arm64-darwin)
       racc (~> 1.4)
     nokogiri (1.19.7-x86_64-darwin)
@@ -112,6 +118,8 @@ GEM
     rexml (3.4.5)
     rouge (4.7.0)
     safe_yaml (1.0.5)
+    sass-embedded (1.108.2-aarch64-linux-gnu)
+      google-protobuf (~> 4.31)
     sass-embedded (1.108.2-arm64-darwin)
       google-protobuf (~> 4.31)
     sass-embedded (1.108.2-x86_64-darwin)
@@ -126,6 +134,7 @@ GEM
       nokogiri (~> 1.0)
 
 PLATFORMS
+  aarch64-linux
   arm64-darwin-24
   arm64-darwin-25
   x86_64-darwin-20
@@ -141,4 +150,4 @@ DEPENDENCIES
   webrick (~> 1.7)
 
 BUNDLED WITH
-   2.6.9
+  4.0.20

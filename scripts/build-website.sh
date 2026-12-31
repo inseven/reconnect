@@ -35,8 +35,9 @@ BUILD_NUMBER=$(jq -r .build "$METADATA_PATH" || echo 0)
 
 cd "$ROOT_DIRECTORY"
 
-# Update the release notes.
-"$SCRIPTS_DIRECTORY/update-release-notes.sh"
+# Add the releases page.
+mkdir -p "$WEBSITE_DIRECTORY/releases"
+cp "$BUILD_DIRECTORY/releases.md" "$WEBSITE_DIRECTORY/releases/index.md"
 
 # Install the Jekyll dependencies.
 cd "$WEBSITE_DIRECTORY"
