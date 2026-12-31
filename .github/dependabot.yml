@@ -74,3 +74,19 @@ updates:
       patterns: ["*"]
   cooldown:
     default-days: 7
+
+- package-ecosystem: swift
+  directories:
+  - /macos
+  - /macos/ReconnectCore
+  schedule:
+    interval: weekly
+  commit-message:
+    prefix: build
+  groups:
+    swift:
+      patterns: ["*"]
+  cooldown:
+    default-days: 7
+    exclude:
+    - github.com/inseven/*
