@@ -26,16 +26,15 @@ set -u
 ROOT_DIRECTORY="$( cd "$( dirname "$( dirname "${BASH_SOURCE[0]}" )" )" &> /dev/null && pwd )"
 
 SOURCE_DIRECTORY="$ROOT_DIRECTORY/macos"
-BUILD_DIRECTORY="$ROOT_DIRECTORY/build"
+BUILD_DIRECTORY="$ROOT_DIRECTORY/build/app"
 TEMPORARY_DIRECTORY="$ROOT_DIRECTORY/temp"
 
-METADATA_PATH="$BUILD_DIRECTORY/release.json"
+METADATA_PATH="$ROOT_DIRECTORY/build/release-metadata/release.json"
 ARCHIVE_PATH="$BUILD_DIRECTORY/Reconnect.xcarchive"
 
 cd "$SOURCE_DIRECTORY"
 
-mkdir -p "$BUILD_DIRECTORY"
-rm -rf "$BUILD_DIRECTORY"/Reconnect* "$BUILD_DIRECTORY"/symbols-*
+rm -rf "$BUILD_DIRECTORY"; mkdir -p "$BUILD_DIRECTORY"
 rm -rf "$TEMPORARY_DIRECTORY"; mkdir -p "$TEMPORARY_DIRECTORY"
 trap 'rm -rf "$TEMPORARY_DIRECTORY"' EXIT
 

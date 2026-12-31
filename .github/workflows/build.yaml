@@ -36,7 +36,7 @@ jobs:
     - name: Archive the release metadata
       uses: actions/upload-artifact@v7
       with:
-        path: build/release.json
+        path: build/release-metadata/release.json
         archive: false
         if-no-files-found: error
         retention-days: 1
@@ -44,7 +44,7 @@ jobs:
     - name: Archive the releases page
       uses: actions/upload-artifact@v7
       with:
-        path: build/releases.md
+        path: build/release-metadata/releases.md
         archive: false
         if-no-files-found: error
         retention-days: 1
@@ -52,7 +52,7 @@ jobs:
     - name: Archive the Sparkle release notes
       uses: actions/upload-artifact@v7
       with:
-        path: build/release-notes-*.html
+        path: build/release-metadata/release-notes-*.html
         archive: false
         if-no-files-found: error
         retention-days: 1
@@ -60,7 +60,7 @@ jobs:
     - name: Archive the GitHub release notes
       uses: actions/upload-artifact@v7
       with:
-        path: build/release-notes-*.md
+        path: build/release-metadata/release-notes-*.md
         archive: false
         if-no-files-found: error
         retention-days: 1
@@ -109,7 +109,7 @@ jobs:
       uses: actions/download-artifact@v8
       with:
         name: release.json
-        path: build
+        path: build/release-metadata
         skip-decompress: true
 
     - name: Build
@@ -118,12 +118,12 @@ jobs:
     - name: Test signing
       env:
         SIGNING_IDENTITY: "-"
-      run: scripts/sign-macos.sh build/Reconnect-*.zip build/signed
+      run: scripts/sign-macos.sh build/app/Reconnect-*.zip build/test-signing
 
     - name: Archive the app
       uses: actions/upload-artifact@v7
       with:
-        path: build/Reconnect-*.zip
+        path: build/app/Reconnect-*.zip
         archive: false
         if-no-files-found: error
         retention-days: 1
@@ -131,7 +131,7 @@ jobs:
     - name: Archive the symbols
       uses: actions/upload-artifact@v7
       with:
-        path: build/symbols-*.zip
+        path: build/app/symbols-*.zip
         archive: false
         if-no-files-found: error
         retention-days: 1
@@ -170,7 +170,7 @@ jobs:
       uses: actions/download-artifact@v8
       with:
         pattern: "{release.json,releases.md}"
-        path: build
+        path: build/release-metadata
         merge-multiple: true
         skip-decompress: true
 
@@ -180,7 +180,7 @@ jobs:
     - name: Archive the website
       uses: actions/upload-artifact@v7
       with:
-        path: build/website-*.zip
+        path: build/website/website-*.zip
         archive: false
         if-no-files-found: error
         retention-days: 1
@@ -200,10 +200,27 @@ jobs:
     - name: Checkout repository
       uses: actions/checkout@v7
 
-    - name: Download the build artifacts
+    - name: Download the release metadata
       uses: actions/download-artifact@v8
       with:
-        path: build
+        pattern: "{release.json,release-notes-*}"
+        path: build/release-metadata
+        merge-multiple: true
+        skip-decompress: true
+
+    - name: Download the app and symbols
+      uses: actions/download-artifact@v8
+      with:
+        pattern: "{Reconnect-*,symbols-*}"
+        path: build/app
+        merge-multiple: true
+        skip-decompress: true
+
+    - name: Download the website
+      uses: actions/download-artifact@v8
+      with:
+        pattern: "website-*"
+        path: build/website
         merge-multiple: true
         skip-decompress: true
 
@@ -213,7 +230,7 @@ jobs:
     - name: Archive the release
       uses: actions/upload-artifact@v7
       with:
-        path: build/release-*.zip
+        path: build/release/release-*.zip
         archive: false
         if-no-files-found: error
         retention-days: ${{ github.ref == 'refs/heads/main' && 7 || 1 }}

@@ -29,26 +29,26 @@ set -u
 
 ROOT_DIRECTORY="$( cd "$( dirname "$( dirname "${BASH_SOURCE[0]}" )" )" &> /dev/null && pwd )"
 BUILD_DIRECTORY="$ROOT_DIRECTORY/build"
-METADATA_PATH="$BUILD_DIRECTORY/release.json"
+METADATA_DIRECTORY="$BUILD_DIRECTORY/release-metadata"
+OUTPUT_DIRECTORY="$BUILD_DIRECTORY/release"
 
-VERSION_NUMBER=$(jq -er .version "$METADATA_PATH")
-BUILD_NUMBER=$(jq -er .build "$METADATA_PATH")
+VERSION_NUMBER=$(jq -er .version "$METADATA_DIRECTORY/release.json")
+BUILD_NUMBER=$(jq -er .build "$METADATA_DIRECTORY/release.json")
 
 SUFFIX="$VERSION_NUMBER-$BUILD_NUMBER"
 RELEASE_BASENAME="release-$SUFFIX"
-RELEASE_DIRECTORY="$BUILD_DIRECTORY/$RELEASE_BASENAME"
 
-cd "$BUILD_DIRECTORY"
-rm -rf "$RELEASE_DIRECTORY" "$RELEASE_BASENAME.zip"
-mkdir "$RELEASE_DIRECTORY"
+rm -rf "$OUTPUT_DIRECTORY"
+mkdir -p "$OUTPUT_DIRECTORY/$RELEASE_BASENAME"
 cp \
-    "Reconnect-$SUFFIX.zip" \
-    "symbols-$SUFFIX.zip" \
-    "website-$SUFFIX.zip" \
-    "release-notes-$SUFFIX.html" \
-    "release-notes-$SUFFIX.md" \
-    "release.json" \
-    "$RELEASE_DIRECTORY"
+    "$BUILD_DIRECTORY/app/Reconnect-$SUFFIX.zip" \
+    "$BUILD_DIRECTORY/app/symbols-$SUFFIX.zip" \
+    "$BUILD_DIRECTORY/website/website-$SUFFIX.zip" \
+    "$METADATA_DIRECTORY/release-notes-$SUFFIX.html" \
+    "$METADATA_DIRECTORY/release-notes-$SUFFIX.md" \
+    "$METADATA_DIRECTORY/release.json" \
+    "$OUTPUT_DIRECTORY/$RELEASE_BASENAME"
 
+cd "$OUTPUT_DIRECTORY"
 zip -r "$RELEASE_BASENAME.zip" "$RELEASE_BASENAME"
-rm -r "$RELEASE_DIRECTORY"
+rm -r "$RELEASE_BASENAME"

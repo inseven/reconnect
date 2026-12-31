@@ -29,10 +29,11 @@ set -x
 set -u
 
 ROOT_DIRECTORY="$( cd "$( dirname "$( dirname "${BASH_SOURCE[0]}" )" )" &> /dev/null && pwd )"
-BUILD_DIRECTORY="$ROOT_DIRECTORY/build"
+BUILD_DIRECTORY="$ROOT_DIRECTORY/build/release-metadata"
 METADATA_PATH="$BUILD_DIRECTORY/release.json"
 
 cd "$ROOT_DIRECTORY"
+rm -rf "$BUILD_DIRECTORY"
 mkdir -p "$BUILD_DIRECTORY"
 
 VERSION_NUMBER=$(changes version)
