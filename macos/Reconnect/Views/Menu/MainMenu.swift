@@ -30,10 +30,7 @@ struct MainMenu: View {
 
     @Environment(ApplicationModel.self) var applicationModel
 
-    @ObservedObject var application = Application.shared
-
     var body: some View {
-        @Bindable var applicationModel = applicationModel
         Button("My Psion...", systemImage: "folder") {
             openWindow(id: BrowserWindow.id)
         }

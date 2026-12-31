@@ -60,7 +60,6 @@ class Daemon: NSObject {
     }
 
     // Synchronized on main thread.
-    private var count: Int = 0
     private var connectedSerialDevices: Set<String> = []
     private var knownSerialDevices: [String: SerialDeviceConfiguration] = [:] {
         didSet {

@@ -26,8 +26,6 @@ struct SerialDeviceEnableToggle: View {
 
     @Environment(ApplicationModel.self) private var applicationModel
 
-    @State var error: Error? = nil
-
     let device: SerialDevice
 
     init(device: SerialDevice) {
