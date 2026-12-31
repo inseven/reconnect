@@ -18,15 +18,7 @@
 
 import Foundation
 
-public class DeviceConnectionDetails: NSObject, NSSecureCoding, Identifiable {
-
-    enum CodingKeys: String {
-        case id
-        case port
-        case protocolVersion
-    }
-
-    public static let supportsSecureCoding = true
+public class DeviceConnectionDetails: NSObject, Identifiable {
 
     public let id: UUID
     public let port: Int32
@@ -46,24 +38,6 @@ public class DeviceConnectionDetails: NSObject, NSSecureCoding, Identifiable {
         self.id = UUID()
         self.port = port
         self.protocolVersion = protocolVersion
-    }
-
-    public required init?(coder: NSCoder) {
-        guard
-            let idString = coder.decodeObject(of: NSString.self, forKey: CodingKeys.id.rawValue) as? String,
-            let id = UUID(uuidString: idString)
-        else {
-            return nil
-        }
-        self.id = id
-        self.port = coder.decodeInt32(forKey: CodingKeys.port.rawValue)
-        self.protocolVersion = coder.decodeInt32(forKey: CodingKeys.protocolVersion.rawValue)
-    }
-
-    public func encode(with coder: NSCoder) {
-        coder.encode(id.uuidString, forKey: CodingKeys.id.rawValue)
-        coder.encode(port, forKey: CodingKeys.port.rawValue)
-        coder.encode(protocolVersion, forKey: CodingKeys.protocolVersion.rawValue)
     }
 
     public override func isEqual(_ object: Any?) -> Bool {

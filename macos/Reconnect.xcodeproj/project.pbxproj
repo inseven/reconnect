@@ -43,25 +43,6 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
-		D851ED192E2C30E80067E0CD /* Embed XPC Services */ = {
-			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 2147483647;
-			dstPath = "$(CONTENTS_FOLDER_PATH)/XPCServices";
-			dstSubfolderSpec = 16;
-			files = (
-			);
-			name = "Embed XPC Services";
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		D851ED2F2E2C37760067E0CD /* CopyFiles */ = {
-			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 2147483647;
-			dstPath = Contents/Library/LaunchAgents;
-			dstSubfolderSpec = 1;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 		D8B1AC522E0F4C220084BFD5 /* Embed Foundation Extensions */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
@@ -202,8 +183,6 @@
 				D84964D32C1BFCB600405656 /* Frameworks */,
 				D84964D42C1BFCB600405656 /* Resources */,
 				D8B1AC522E0F4C220084BFD5 /* Embed Foundation Extensions */,
-				D851ED192E2C30E80067E0CD /* Embed XPC Services */,
-				D851ED2F2E2C37760067E0CD /* CopyFiles */,
 			);
 			buildRules = (
 			);
