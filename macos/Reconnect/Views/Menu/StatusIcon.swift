@@ -25,7 +25,10 @@ struct StatusIcon: View {
     @Environment(ApplicationModel.self) var applicationModel
 
     var body: some View {
-        if applicationModel.isDeviceConnected || applicationModel.isConnecting {
+        if !applicationModel.hasUsableSerialDevices {
+            Image("StatusUnknown")
+                .interpolation(.none)
+        } else if applicationModel.isDeviceConnected || applicationModel.isConnecting {
             Image("StatusConnected")
                 .interpolation(.none)
         } else {
