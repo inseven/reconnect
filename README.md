@@ -12,6 +12,12 @@ We invite and welcome contributions! There's a pretty comprehensive list of [iss
 
 Please recognize Reconnect is a labour of love, and be respectful of others in your communications. We will not accept racism, sexism, or any form of discrimination in our community.
 
+## AI
+
+Reconnect is human-authored and all code has been human-reviewed. Generative AI (namely [Claude Code](https://claude.com/product/claude-code)) has been used to assist with security reviews, hardening, supply-chain vulnerability risk mitigations, and release process tooling.
+
+Reconnect is developed using operating systems (macOS, iOS, and Linux) known to be created in part using AI. Services such as [Claude](https://claude.com/) were used for research purposes.
+
 ## License
 
 Reconnect is Copyright (C) 2024-2026 Jason Morley (see [COPYRIGHT](COPYRIGHT)) and is licensed under the GNU General Public License (GPL) version 2 (see [LICENSE](LICENSE)). It depends on the following separately licensed third-party libraries and components:
