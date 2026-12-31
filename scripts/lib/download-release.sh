@@ -61,11 +61,9 @@ if [ "$COUNT" -eq 0 ] ; then
     exit 1
 fi
 
-# Use the terminal directly as 'op run' filters our output.
 jq -r 'to_entries[] | "\(.key + 1)) \(.value.name | rtrimstr(".zip"))  \(.value.date)  \(.value.commit[0:7])  \(.value.title)"' \
-    "$RELEASES_PATH" > /dev/tty
-printf "Release [1]: " > /dev/tty
-read -r SELECTION < /dev/tty
+    "$RELEASES_PATH"
+read -r -p "Release [1]: " SELECTION
 SELECTION=${SELECTION:-1}
 if ! [[ "$SELECTION" =~ ^[1-9]$ ]] || [ "$SELECTION" -gt "$COUNT" ] ; then
     echo "Unknown release '$SELECTION'." >&2

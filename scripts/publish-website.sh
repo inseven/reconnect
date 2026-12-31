@@ -18,43 +18,24 @@
 # along with this program; if not, write to the Free Software
 # Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
-# Publish the website from the most recently downloaded release (see publish-app.sh) to Cloudflare R2.
+# Publish a website zip to Cloudflare R2.
+#
+# Usage: publish-website.sh <zip>
+#
+# The zip must be in the repository, and its path relative to the root, as that's all that's available in the container.
 
 set -e
 set -o pipefail
 set -u
 
-export RCLONE_CONFIG_R2_TYPE=s3
-export RCLONE_CONFIG_R2_PROVIDER=Cloudflare
-export RCLONE_CONFIG_R2_ENDPOINT="${R2_ENDPOINT_URL:?}"
-export RCLONE_CONFIG_R2_ACCESS_KEY_ID="${R2_ACCESS_KEY_ID:?}"
-export RCLONE_CONFIG_R2_SECRET_ACCESS_KEY="${R2_SECRET_ACCESS_KEY:?}"
-export RCLONE_CONFIG_R2_NO_CHECK_BUCKET=true  # Our token can't list or create buckets.
-
 ROOT_DIRECTORY="$( cd "$( dirname "$( dirname "${BASH_SOURCE[0]}" )" )" &> /dev/null && pwd )"
-RELEASE_DIRECTORY="$ROOT_DIRECTORY/build/release"
 
-VERSION_NUMBER=$(jq -er .version "$RELEASE_DIRECTORY/release.json")
-BUILD_NUMBER=$(jq -er .build "$RELEASE_DIRECTORY/release.json")
-SUFFIX="$VERSION_NUMBER-$BUILD_NUMBER"
+WEBSITE_ENVIRONMENT="en57l5a6svcb2wdgh245ba3izm"
 
-TEMPORARY_DIRECTORY=$(mktemp -d)
-trap 'rm -rf "$TEMPORARY_DIRECTORY"' EXIT
-unzip -q "$RELEASE_DIRECTORY/website-$SUFFIX.zip" -d "$TEMPORARY_DIRECTORY"
+cd "$ROOT_DIRECTORY"
 
-# Check that the app the website links to has been published.
-DOWNLOAD_URL=$(grep -o 'https://github.com/inseven/reconnect/releases/download/[^"]*\.zip' \
-    "$TEMPORARY_DIRECTORY/index.html" || true)
-if ! curl --fail --silent --show-error --location --head --output /dev/null "$DOWNLOAD_URL" ; then
-    echo "The website doesn't link to a published app ('$DOWNLOAD_URL')." >&2
-    exit 1
-fi
-
-rclone sync \
-    --config /dev/null \
-    --checksum \
-    --header-upload "Cache-Control: max-age=600" \
-    --verbose \
-    "$TEMPORARY_DIRECTORY" r2:reconnect-website
-
-echo "Published the website for $VERSION_NUMBER ($BUILD_NUMBER)."
+op run --environment "$WEBSITE_ENVIRONMENT" -- scripts/container.sh \
+    --env R2_ENDPOINT_URL \
+    --env R2_ACCESS_KEY_ID \
+    --env R2_SECRET_ACCESS_KEY \
+    containers/website-publish scripts/lib/sync-website.sh "$1"
