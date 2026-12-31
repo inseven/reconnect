@@ -20,7 +20,7 @@
 
 # Generate the metadata used to build and publish a release: the version, build number, and commit (release.json), and the
 # release notes; HTML covering all versions for the Sparkle appcast, and Markdown covering just the current version for
-# the GitHub release.
+# the GitHub release. The website's releases page is also generated here (releases.md).
 
 set -e
 set -o pipefail
@@ -41,6 +41,7 @@ COMMIT=$(git rev-parse HEAD)
 RELEASE_NOTES_BASENAME="release-notes-$VERSION_NUMBER-$BUILD_NUMBER"
 changes notes --all --template scripts/release-notes.html > "$BUILD_DIRECTORY/$RELEASE_NOTES_BASENAME.html"
 changes notes > "$BUILD_DIRECTORY/$RELEASE_NOTES_BASENAME.md"
+changes notes --all --template scripts/release-notes.md > "$BUILD_DIRECTORY/releases.md"
 
 cat > "$METADATA_PATH" <<EOF
 {

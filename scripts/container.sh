@@ -22,14 +22,13 @@
 #
 # Usage: container.sh containers/<container> <command> [<argument>...]
 #
-# The command has no network access, and can only write to the build directory.
+# The repository is mounted at /workspace, with a read-only .git to prevent containers from installing hooks.
 
 set -e
 set -o pipefail
 set -u
 
 ROOT_DIRECTORY="$( cd "$( dirname "$( dirname "${BASH_SOURCE[0]}" )" )" &> /dev/null && pwd )"
-BUILD_DIRECTORY="$ROOT_DIRECTORY/build"
 
 CONTAINER_DIRECTORY="$1"
 shift
@@ -44,12 +43,10 @@ fi
 
 "$DOCKER" build --tag "$IMAGE" "$CONTAINER_DIRECTORY" >&2
 
-mkdir -p "$BUILD_DIRECTORY"
 "$DOCKER" run \
     --rm \
-    --network none \
     --user "$(id -u):$(id -g)" \
-    --volume "$ROOT_DIRECTORY:/workspace:ro" \
-    --volume "$BUILD_DIRECTORY:/workspace/build" \
+    --volume "$ROOT_DIRECTORY:/workspace" \
+    --volume "$ROOT_DIRECTORY/.git:/workspace/.git:ro" \
     "$IMAGE" \
     "$@"

@@ -1,10 +1,6 @@
 [tools]
 
 lua = "5.5.1"
-python = "3.15.3"
-ruby = "4.0.10"
-uv = "latest"
 
 "github:sparkle-project/Sparkle" = { version = "2.10.1", asset_pattern = "Sparkle-*.tar.xz", bin_path = "bin" }
 
-"pipx:changes-semver" = "6.0.10"
