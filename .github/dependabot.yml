@@ -17,6 +17,11 @@ multi-ecosystem-groups:
       interval: weekly
     commit-message:
       prefix: build
+  website-publish:
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build
 
 updates:
 
@@ -60,6 +65,13 @@ updates:
   allow:
   - dependency-type: all
   multi-ecosystem-group: website-build
+  cooldown:
+    default-days: 7
+
+- package-ecosystem: docker
+  directory: /containers/website-publish
+  patterns: ["*"]
+  multi-ecosystem-group: website-publish
   cooldown:
     default-days: 7
 
