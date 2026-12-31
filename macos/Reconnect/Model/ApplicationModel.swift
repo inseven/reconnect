@@ -17,12 +17,10 @@
 // Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 import os
-import ServiceManagement
 import SwiftUI
 
 import Interact
 import Sparkle
-import Security
 
 import ReconnectCore
 
@@ -193,42 +191,6 @@ class ApplicationModel: NSObject {
         for url in openPanel.urls {
             showInstallerWindow(file: File(referencing: url))
         }
-    }
-
-    private func getCDHashForBinary(at url: URL) -> Data? {
-        var staticCode: SecStaticCode?
-        var signingInfo: CFDictionary?
-        guard
-            SecStaticCodeCreateWithPath(url as CFURL, [], &staticCode) == errSecSuccess,
-            let staticCode,
-            SecCodeCopySigningInformation(staticCode, [], &signingInfo) == errSecSuccess,
-            let signingInfo = signingInfo as? [String: Any],
-            let hashes = signingInfo["cdhashes"] as? [Data]
-        else {
-            return nil
-        }
-        return hashes.first
-    }
-
-    private func getCDHashForPID(_ pid: pid_t) -> Data? {
-        let attributes = [kSecGuestAttributePid: pid] as CFDictionary
-        var code: SecCode?
-        var staticCode: SecStaticCode?
-        var signingInfo: CFDictionary?
-        guard
-            SecCodeCopyGuestWithAttributes(nil, attributes, [], &code) == errSecSuccess,
-            let code,
-            SecCodeCopyStaticCode(code, SecCSFlags(), &staticCode) == errSecSuccess,
-            let staticCode,
-            SecCodeCopySigningInformation(staticCode,
-                                          SecCSFlags(rawValue: kSecCSDynamicInformation),
-                                          &signingInfo) == errSecSuccess,
-            let signingInfo = signingInfo as? [String: Any],
-            let hashes = signingInfo["cdhashes"] as? [Data]
-        else {
-            return nil
-        }
-        return hashes.first
     }
 
     func showBackupWindow(deviceModel: DeviceModel) {

@@ -16,8 +16,6 @@
 // along with this program; if not, write to the Free Software
 // Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
-import os
-import ServiceManagement
 import SwiftUI
 
 import ReconnectCore
@@ -26,10 +24,6 @@ import ReconnectCore
 final class AppDelegate: NSObject, NSApplicationDelegate {
 
     let applicationModel = ApplicationModel()
-    
-    private let logger = Logger()
-    private let service = SMAppService.agent(plistName: "uk.co.jbmorley.reconnect.apps.apple.reconnectd.plist")
-    private var ownsDaemon = false
 
     func application(_ application: NSApplication, open urls: [URL]) {
         for url in urls {
