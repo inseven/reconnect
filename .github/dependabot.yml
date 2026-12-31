@@ -63,6 +63,16 @@ updates:
   cooldown:
     default-days: 7
 
+- package-ecosystem: gitsubmodule
+  directory: /
+  schedule:
+    interval: weekly
+  commit-message:
+    prefix: build
+  groups:
+    submodules:
+      patterns: ["*"]
+
 - package-ecosystem: github-actions
   directory: /
   schedule:
