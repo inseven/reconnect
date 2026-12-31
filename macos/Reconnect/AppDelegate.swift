@@ -38,17 +38,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
     
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
-        guard !applicationModel.longRunningOperations.isEmpty else {
-            return .terminateNow
+        if !applicationModel.longRunningOperations.isEmpty {
+            let alert = NSAlert()
+            alert.messageText = "Quit Reconnect?"
+            alert.informativeText = "Reconnect is currently performing long running operations."
+            alert.addButton(withTitle: "Quit")
+            alert.addButton(withTitle: "Cancel")
+            alert.alertStyle = .warning
+            guard alert.runModal() == .alertFirstButtonReturn else {
+                return .terminateCancel
+            }
         }
-        let alert = NSAlert()
-        alert.messageText = "Quit Reconnect?"
-        alert.informativeText = "Reconnect is currently performing long running operations."
-        alert.addButton(withTitle: "Quit")
-        alert.addButton(withTitle: "Cancel")
-        alert.alertStyle = .warning
-        let response = alert.runModal()
-        return response == .alertFirstButtonReturn ? .terminateNow : .terminateCancel
+
+        // AppKit synchronously resovles outstanding pasteboard promises during termination (which can happen even without active drag or transfer operations).
+        // Unfortunately, this leads to deadlock in Reconnect we pass dispatch them back to main to resolve them, so we clear them all instead so it doesn't get the chance
+        // to try.
+        NSPasteboard(name: .drag).clearContents()
+
+        return .terminateNow
     }
 
 }
