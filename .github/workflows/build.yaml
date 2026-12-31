@@ -113,6 +113,11 @@ jobs:
     - name: Build
       run: scripts/build-macos.sh
 
+    - name: Test signing
+      env:
+        SIGNING_IDENTITY: "-"
+      run: scripts/sign-macos.sh build/Reconnect-*.zip build/signed
+
     - name: Archive the app
       uses: actions/upload-artifact@v7
       with:
