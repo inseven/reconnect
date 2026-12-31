@@ -45,7 +45,8 @@ bundle install
 
 # Build the website.
 cd "$WEBSITE_DIRECTORY"
-export DOWNLOAD_URL="https://github.com/inseven/reconnect/releases/download/$VERSION_NUMBER/Reconnect-$VERSION_NUMBER-$BUILD_NUMBER.zip"
+DOWNLOAD_URL=$(jq -er .download_url "$METADATA_PATH")
+export DOWNLOAD_URL
 bundle exec jekyll build
 
 # Archive the website.

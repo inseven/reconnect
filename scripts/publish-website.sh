@@ -38,16 +38,17 @@ VERSION_NUMBER=$(jq -er .version "$RELEASE_DIRECTORY/release.json")
 BUILD_NUMBER=$(jq -er .build "$RELEASE_DIRECTORY/release.json")
 SUFFIX="$VERSION_NUMBER-$BUILD_NUMBER"
 
-# The website links to the app, so check that it's been published.
-DOWNLOAD_URL="https://github.com/inseven/reconnect/releases/download/$VERSION_NUMBER/Reconnect-$SUFFIX.zip"
-if ! curl --fail --silent --show-error --location --head --output /dev/null "$DOWNLOAD_URL" ; then
-    echo "Reconnect $VERSION_NUMBER ($BUILD_NUMBER) hasn't been published." >&2
-    exit 1
-fi
-
 TEMPORARY_DIRECTORY=$(mktemp -d)
 trap 'rm -rf "$TEMPORARY_DIRECTORY"' EXIT
 unzip -q "$RELEASE_DIRECTORY/website-$SUFFIX.zip" -d "$TEMPORARY_DIRECTORY"
+
+# Check that the app the website links to has been published.
+DOWNLOAD_URL=$(grep -o 'https://github.com/inseven/reconnect/releases/download/[^"]*\.zip' \
+    "$TEMPORARY_DIRECTORY/index.html" || true)
+if ! curl --fail --silent --show-error --location --head --output /dev/null "$DOWNLOAD_URL" ; then
+    echo "The website doesn't link to a published app ('$DOWNLOAD_URL')." >&2
+    exit 1
+fi
 
 rclone sync \
     --config /dev/null \
