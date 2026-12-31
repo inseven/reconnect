@@ -36,7 +36,7 @@ unset GITHUB_TOKEN APPLE_API_KEY_BASE64 SPARKLE_PRIVATE_KEY_BASE64
 LIB_DIRECTORY="$( cd "$( dirname "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )"
 ROOT_DIRECTORY="$( cd "$( dirname "${BASH_SOURCE[0]}" )/../.." &> /dev/null && pwd )"
 RELEASE_DIRECTORY="$1"
-OUTPUT_DIRECTORY="$ROOT_DIRECTORY/build/signed"
+OUTPUT_DIRECTORY="$ROOT_DIRECTORY/build/publish/signed"
 
 cd "$ROOT_DIRECTORY"
 

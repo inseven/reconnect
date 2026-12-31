@@ -18,7 +18,7 @@
 # along with this program; if not, write to the Free Software
 # Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
-# Choose one of the most recent releases built by CI from main, download it, and unpack it into build/release.
+# Choose one of the most recent releases built by CI from main, download it, and unpack it into build/publish/release.
 
 set -e
 set -o pipefail
@@ -28,7 +28,7 @@ LIB_DIRECTORY="$( cd "$( dirname "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )"
 source "$LIB_DIRECTORY/github-api.sh"
 
 ROOT_DIRECTORY="$( cd "$( dirname "${BASH_SOURCE[0]}" )/../.." &> /dev/null && pwd )"
-RELEASE_DIRECTORY="$ROOT_DIRECTORY/build/release"
+RELEASE_DIRECTORY="$ROOT_DIRECTORY/build/publish/release"
 
 API_URL="https://api.github.com/repos/inseven/reconnect/actions"
 
@@ -87,6 +87,6 @@ if [ "$(jq -er .commit "$UNPACKED_DIRECTORY/release.json")" != "$COMMIT" ] ; the
     exit 1
 fi
 
-mkdir -p "$ROOT_DIRECTORY/build"
 rm -rf "$RELEASE_DIRECTORY"
+mkdir -p "$(dirname "$RELEASE_DIRECTORY")"
 mv "$UNPACKED_DIRECTORY" "$RELEASE_DIRECTORY"

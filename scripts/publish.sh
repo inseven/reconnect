@@ -28,7 +28,8 @@ set -u
 
 ROOT_DIRECTORY="$( cd "$( dirname "$( dirname "${BASH_SOURCE[0]}" )" )" &> /dev/null && pwd )"
 LIB_DIRECTORY="$ROOT_DIRECTORY/scripts/lib"
-RELEASE_DIRECTORY="$ROOT_DIRECTORY/build/release"
+PUBLISH_DIRECTORY="$ROOT_DIRECTORY/build/publish"
+RELEASE_DIRECTORY="$PUBLISH_DIRECTORY/release"
 
 SIGNING_ENVIRONMENT="w7um5xduv2vv43kblyoz4yhrum"
 
@@ -52,6 +53,7 @@ fi
 GITHUB_TOKEN=$("$LIB_DIRECTORY/github-login.sh")
 source "$LIB_DIRECTORY/github-api.sh"
 
+rm -rf "$PUBLISH_DIRECTORY"
 GITHUB_TOKEN="$GITHUB_TOKEN" "$LIB_DIRECTORY/download-release.sh"
 VERSION_NUMBER=$(jq -er .version "$RELEASE_DIRECTORY/release.json")
 BUILD_NUMBER=$(jq -er .build "$RELEASE_DIRECTORY/release.json")
@@ -69,4 +71,4 @@ else
     GITHUB_TOKEN="$GITHUB_TOKEN" "$LIB_DIRECTORY/publish-draft-release.sh" "$VERSION_NUMBER"
 fi
 
-scripts/publish-website.sh "build/release/website-$VERSION_NUMBER-$BUILD_NUMBER.zip"
+scripts/publish-website.sh "build/publish/release/website-$VERSION_NUMBER-$BUILD_NUMBER.zip"

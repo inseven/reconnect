@@ -27,8 +27,9 @@ SCRIPTS_DIRECTORY="$( cd "$( dirname "${BASH_SOURCE[0]}" )" &> /dev/null && pwd 
 
 ROOT_DIRECTORY="$SCRIPTS_DIRECTORY/.."
 WEBSITE_DIRECTORY="$ROOT_DIRECTORY/docs"
-BUILD_DIRECTORY="$ROOT_DIRECTORY/build"
-METADATA_PATH="$BUILD_DIRECTORY/release.json"
+METADATA_DIRECTORY="$ROOT_DIRECTORY/build/release-metadata"
+BUILD_DIRECTORY="$ROOT_DIRECTORY/build/website"
+METADATA_PATH="$METADATA_DIRECTORY/release.json"
 
 VERSION_NUMBER=$(jq -r .version "$METADATA_PATH" || echo 0.0.1)
 BUILD_NUMBER=$(jq -r .build "$METADATA_PATH" || echo 0)
@@ -37,7 +38,7 @@ cd "$ROOT_DIRECTORY"
 
 # Add the releases page.
 mkdir -p "$WEBSITE_DIRECTORY/releases"
-cp "$BUILD_DIRECTORY/releases.md" "$WEBSITE_DIRECTORY/releases/index.md"
+cp "$METADATA_DIRECTORY/releases.md" "$WEBSITE_DIRECTORY/releases/index.md"
 
 # Install the Jekyll dependencies.
 cd "$WEBSITE_DIRECTORY"
@@ -50,6 +51,7 @@ export DOWNLOAD_URL
 bundle exec jekyll build
 
 # Archive the website.
+rm -rf "$BUILD_DIRECTORY"
 mkdir -p "$BUILD_DIRECTORY"
 pushd "$ROOT_DIRECTORY/_site"
 zip -r "$BUILD_DIRECTORY/website-$VERSION_NUMBER-$BUILD_NUMBER.zip" .
