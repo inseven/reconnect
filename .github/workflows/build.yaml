@@ -29,7 +29,9 @@ jobs:
         fetch-depth: 0
 
     - name: Generate the release metadata
-      run: scripts/container.sh containers/generate-release-metadata scripts/generate-release-metadata.sh
+      env:
+        GITHUB_TOKEN: ${{ github.token }}
+      run: scripts/container.sh --env GITHUB_TOKEN containers/generate-release-metadata scripts/generate-release-metadata.sh
 
     - name: Archive the release metadata
       uses: actions/upload-artifact@v7
