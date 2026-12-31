@@ -1,9 +1,15 @@
 CONTAINER = scripts/container.sh
 
-.PHONY: release-metadata tools website app publish
+GIT_STATE = .git/logs/HEAD .git/refs/tags
+RELEASE_METADATA = build/release-metadata/release.json
 
-release-metadata:
+$(RELEASE_METADATA): $(GIT_STATE) $(wildcard containers/generate-release-metadata/*) \
+		scripts/generate-release-metadata.sh scripts/release-notes.html scripts/release-notes.md
 	$(CONTAINER) containers/generate-release-metadata scripts/generate-release-metadata.sh
+
+.PHONY: clean release-metadata tools website app publish
+
+release-metadata: $(RELEASE_METADATA)
 
 tools:
 	$(CONTAINER) containers/tools-build scripts/build-reconnect-tools.sh
@@ -16,3 +22,6 @@ app: release-metadata
 
 publish:
 	scripts/publish.sh
+
+clean:
+	rm -rf build
