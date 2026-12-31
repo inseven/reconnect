@@ -72,3 +72,4 @@ else
 fi
 
 scripts/publish-website.sh "build/publish/release/website-$VERSION_NUMBER-$BUILD_NUMBER.zip"
+GITHUB_TOKEN="$GITHUB_TOKEN" "$LIB_DIRECTORY/update-sparkle-feed.sh"
