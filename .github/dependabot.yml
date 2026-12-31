@@ -7,6 +7,16 @@ multi-ecosystem-groups:
       interval: weekly
     commit-message:
       prefix: build
+  tools-build:
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build
+  website-build:
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build
 
 updates:
 
@@ -20,6 +30,8 @@ updates:
 - package-ecosystem: pip
   directory: /containers/generate-release-metadata
   patterns: ["*"]
+  allow:
+  - dependency-type: all
   multi-ecosystem-group: generate-release-metadata
   cooldown:
     default-days: 7
@@ -27,3 +39,38 @@ updates:
     - changes-semver
     - fastcommand
     - inseven-build-tools
+
+- package-ecosystem: docker
+  directory: /containers/tools-build
+  patterns: ["*"]
+  multi-ecosystem-group: tools-build
+  cooldown:
+    default-days: 7
+
+- package-ecosystem: docker
+  directory: /containers/website-build
+  patterns: ["*"]
+  multi-ecosystem-group: website-build
+  cooldown:
+    default-days: 7
+
+- package-ecosystem: bundler
+  directory: /docs
+  patterns: ["*"]
+  allow:
+  - dependency-type: all
+  multi-ecosystem-group: website-build
+  cooldown:
+    default-days: 7
+
+- package-ecosystem: github-actions
+  directory: /
+  schedule:
+    interval: weekly
+  commit-message:
+    prefix: build
+  groups:
+    github-actions:
+      patterns: ["*"]
+  cooldown:
+    default-days: 7
