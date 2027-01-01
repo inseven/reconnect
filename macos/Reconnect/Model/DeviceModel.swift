@@ -65,10 +65,12 @@ class DeviceModel: Identifiable, Equatable, @unchecked Sendable {
 
                 // Create the servers for communicating with the Psion. These will be handed off, on success, to the
                 // new device model.
-                let fileServer = FileServer(port: connectionDetails.port)
-                let remoteCommandServicesClient = RemoteCommandServicesClient(port: connectionDetails.port,
-                                                                              deviceEncoding: try fileServer.deviceEncoding())
-
+                
+                // Default serial queue used to bootstrap device connections; always handed to the first file server.
+                let defaultWorkQueue = DispatchQueue(label: "DeviceModel.defaultWorkQueue")
+                
+                let fileServer = FileServer(port: connectionDetails.port, workQueue: defaultWorkQueue)
+                
                 // 1) Perform a drive listing. We know we can always safely do this.
                 try cancellationToken.checkCancellation()
                 let drives = try fileServer.drives()
@@ -82,19 +84,28 @@ class DeviceModel: Identifiable, Equatable, @unchecked Sendable {
                 try cancellationToken.checkCancellation()
                 let epoc16 = try fileServer.protocolVersion() == 3
 
-                // 3) If we're EPOC16, we need to ensure the RPCS server is installed on the Psion, copying it if not.
+                // 4) If we're EPOC16, we need to ensure the RPCS server is installed on the Psion, copying it if not.
                 try cancellationToken.checkCancellation()
                 if try (epoc16 && !fileServer.exists(path: "M:\\SYS$RPCS.IMG")) {
                     let rpcsServer = Bundle.main.url(forResource: "SYS$RPCS", withExtension: ".IMG")!
                     try fileServer.copyFile(fromLocalPath: rpcsServer.path, toRemotePath: "M:\\SYS$RPCS.IMG") { _, _ in return .continue }
                 }
+                
+                // 5) If we're EPOC16, then we share a single work queue between our NCP services to force them to be
+                //    serialized; both `FileServer` and `RemoteCommandServicesClient` create their own work queues if
+                //    a nil work queue is provided. (This is a work around for an as-yet diagnosed bug somewhere between
+                //    plptools and EPOC16.)
+                let secondaryWorkQueue = epoc16 ? defaultWorkQueue : nil
+                let remoteCommandServicesClient = RemoteCommandServicesClient(port: connectionDetails.port,
+                                                                              deviceEncoding: try fileServer.deviceEncoding(),
+                                                                              workQueue: secondaryWorkQueue)
 
-                // 4) Once we've made sure the RPCS server is present irrespective of the machine we're using, we can
+                // 5) Once we've made sure the RPCS server is present irrespective of the machine we're using, we can
                 //    fetch the machine type.
                 try cancellationToken.checkCancellation()
                 let machineType = try remoteCommandServicesClient.getMachineType()
 
-                // 5) We then use the machine type as a more fine-grained way to determine if it's safe to fetch the
+                // 6) We then use the machine type as a more fine-grained way to determine if it's safe to fetch the
                 //    full machine info.
                 try cancellationToken.checkCancellation()
                 let machineInfo: RemoteCommandServicesClient.MachineInfo? = if machineType.isEpoc32 {
@@ -103,7 +114,7 @@ class DeviceModel: Identifiable, Equatable, @unchecked Sendable {
                     nil
                 }
 
-                // 6) Check to see if the machine already has a Reconnect-managed unique identifier, creating one if
+                // 7) Check to see if the machine already has a Reconnect-managed unique identifier, creating one if
                 //    necessary. We generate our own identifiers to work around EPOC16's lack of unique identifiers and
                 //    give us a way to identify device sessions (between hard resets) instead of the device hardware
                 //    itself.
@@ -121,7 +132,7 @@ class DeviceModel: Identifiable, Equatable, @unchecked Sendable {
                     deviceConfiguration = configuration
                 }
 
-                // 7) And with all that done, it's safe to hand back to the UI with enough information to allow things
+                // 8) And with all that done, it's safe to hand back to the UI with enough information to allow things
                 //    to continue and conditionally display things correctly. 😬
                 //
                 //    Note that there's a tiny bit of magic in the constructor: we check to see if the device is EPOC16
