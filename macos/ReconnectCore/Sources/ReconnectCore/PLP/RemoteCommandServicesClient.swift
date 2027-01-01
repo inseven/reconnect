@@ -24,6 +24,7 @@ public class RemoteCommandServicesClient {
 
     public typealias MachineType = RPCS.machs
     public typealias MachineInfo = RPCS.machineInfo
+    public typealias BatteryStates = RPCS.batterystates
 
     private let host: String
     private let port: Int32
