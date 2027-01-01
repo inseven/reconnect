@@ -57,6 +57,17 @@ struct DeviceView: View {
                         LabeledContent("Unique Id:", value: machineInfo.machineUIDString)
                         Spacer()
                         LabeledContent("Resolution:", value: machineInfo.resolution)
+                        Spacer()
+                        LabeledContent("Main Battery:") {
+                            Text(machineInfo.mainBatteryStatus.value.localizedDescriptionKey)
+                        }
+                        LabeledContent("Backup Battery:") {
+                            Text(machineInfo.backupBatteryStatus.value.localizedDescriptionKey)
+                        }
+                        Spacer()
+                        LabeledContent("External Power:") {
+                            Text(machineInfo.externalPower ? "Present" : "Not Present")
+                        }
                     }
                 }
                 .padding()

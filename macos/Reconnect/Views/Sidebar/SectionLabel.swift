@@ -42,7 +42,7 @@ struct SectionLabel: View {
                     Text(path.lastWindowsPathComponent)
                 case .device(let deviceId):
                     if let deviceModel = applicationModel.deviceModel(for: deviceId) {
-                        Text(deviceModel.name)
+                        DeviceSectionLabel(deviceModel: deviceModel)
                     } else {
                         Text("Unknown")
                     }

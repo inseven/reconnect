@@ -151,7 +151,7 @@ class DeviceModel: Identifiable, Equatable, @unchecked Sendable {
     }
 
     static func == (lhs: DeviceModel, rhs: DeviceModel) -> Bool {
-        return lhs.id != rhs.id
+        return lhs.id == rhs.id
     }
 
     @MainActor
@@ -159,6 +159,30 @@ class DeviceModel: Identifiable, Equatable, @unchecked Sendable {
 
     @MainActor
     var isBackingUp: Bool = false
+    
+    @MainActor
+    var powerSystemImage: String? {
+        guard let machineInfo else {
+            return nil
+        }
+        if machineInfo.externalPower {
+            return "battery.100percent.bolt"
+        } else {
+            return machineInfo.mainBatteryStatus.value.systemImage
+        }
+    }
+    
+    @MainActor
+    var powerLocalizedDescriptionKey: LocalizedStringKey {
+        guard let machineInfo else {
+            return "Unknown"
+        }
+        if machineInfo.externalPower {
+            return "On external power"
+        } else {
+            return machineInfo.mainBatteryStatus.value.localizedDescriptionKey
+        }
+    }
 
     var id: UUID {
         return deviceConfiguration.id
@@ -202,10 +226,15 @@ class DeviceModel: Identifiable, Equatable, @unchecked Sendable {
     let remoteCommandServicesClient: RemoteCommandServicesClient
 
     let machineType: RemoteCommandServicesClient.MachineType
-    let machineInfo: RemoteCommandServicesClient.MachineInfo?
+    
+    @MainActor
+    var machineInfo: RemoteCommandServicesClient.MachineInfo?
     let drives: [FileServer.DriveInfo]
     let internalDrive: FileServer.DriveInfo
-
+    
+    @ObservationIgnored
+    private var updateTimer: Timer? = nil
+    
     private let deviceConfiguration: DeviceConfiguration
 
     private let workQueue = DispatchQueue(label: "DeviceModel.workQueue")
@@ -229,7 +258,7 @@ class DeviceModel: Identifiable, Equatable, @unchecked Sendable {
         self.deviceConfiguration = deviceConfiguration
         _name = deviceConfiguration.name
         self.machineType = machineType
-        self.machineInfo = machineInfo
+        _machineInfo = machineInfo
         self.drives = drives
         self.internalDrive = internalDrive
     }
@@ -238,28 +267,57 @@ class DeviceModel: Identifiable, Equatable, @unchecked Sendable {
         DispatchQueue.main.async { [self] in
             delegate?.deviceModel(deviceModel: self, didUpdateName: name)
         }
-        DispatchQueue.global(qos: .userInitiated).async { [self] in
-            do {
-                let ownerInfo = try remoteCommandServicesClient.getOwnerInfo()
-                DispatchQueue.main.async {
-                    self.ownerInfo = ownerInfo.joined(separator: "\n")
-                }
-            } catch {
-                print("Failed to get owner info with error '\(error.localizedDescription)'.")
-                DispatchQueue.main.async {
-                    let alert = NSAlert(error: error)
-                    alert.runModal()
-                }
+        updateOwnerInfo()
+        
+        // Poll the machine info on EPOC32 so we can show the battery status.
+        if machineType.isEpoc32 {
+            updateTimer = Timer.scheduledTimer(withTimeInterval: 60.0, repeats: true) { [weak self] _ in
+                self?.updateMachineInfo()
             }
         }
     }
+    
+    func stop() {
+        updateTimer?.invalidate()
+        updateTimer = nil
+    }
+    
+    func updateOwnerInfo() {
+        Self.runInBackground(errorBehavior: .alert) { [weak self] in
+            guard let self else { return }
+            let ownerInfo = try remoteCommandServicesClient.getOwnerInfo()
+            DispatchQueue.main.async { [weak self] in
+                self?.ownerInfo = ownerInfo.joined(separator: "\n")
+            }
+        }
+    }
+    
+    func updateMachineInfo() {
+        Self.runInBackground(qos: .utility, errorBehavior: .ignore) { [weak self] in
+            guard let self else { return }
+            let machineInfo = try self.remoteCommandServicesClient.getMachineInfo()
+            DispatchQueue.main.async { [weak self] in
+                self?.machineInfo = machineInfo
+            }
+        }
+    }
+    
+    enum BackgroundErrorBehavior {
+        case alert
+        case ignore
+    }
 
-    private func runInBackground(perform: @escaping () throws -> Void) {
-        DispatchQueue.global(qos: .userInteractive).async {
+    static private func runInBackground(qos: DispatchQoS.QoSClass = .userInteractive,
+                                        errorBehavior: BackgroundErrorBehavior,
+                                        perform: @escaping () throws -> Void) {
+        DispatchQueue.global(qos: qos).async {
             do {
                 try perform()
             } catch {
                 print("Failed to perform background operation with error \(error).")
+                guard errorBehavior == .alert else {
+                    return
+                }
                 DispatchQueue.main.async {
                     let alert = NSAlert()
                     alert.messageText = "Error"
@@ -601,7 +659,7 @@ class DeviceModel: Identifiable, Equatable, @unchecked Sendable {
 
         let transfersModel = applicationModel.transfersModel
 
-        runInBackground { [self, transfersModel] in
+        Self.runInBackground(errorBehavior: .alert) { [self, transfersModel] in
 
             defer {
                 DispatchQueue.main.async {

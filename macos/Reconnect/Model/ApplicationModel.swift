@@ -308,6 +308,7 @@ extension ApplicationModel: DaemonDelegate {
     func deviceDidDisconnect(_ connectionDetails: DeviceConnectionDetails) {
         dispatchPrecondition(condition: .onQueue(.main))
         if let deviceModel = deviceModels.first(where: { $0.connectionDetails.id == connectionDetails.id }) {
+            deviceModel.stop()
             connectionDelegate?.applicationModel(self, deviceDidDisconnect: deviceModel)
             deviceModels.removeAll { $0.id == deviceModel.id }
         }
