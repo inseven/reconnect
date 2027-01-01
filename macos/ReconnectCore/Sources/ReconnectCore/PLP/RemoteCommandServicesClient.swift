@@ -29,15 +29,15 @@ public class RemoteCommandServicesClient {
     private let host: String
     private let port: Int32
     private let deviceEncoding: StringEncoding
-
-    private let workQueue = DispatchQueue(label: "RemoteCommandServicesClient.workQueue")
+    private let workQueue: DispatchQueue
 
     private var client = RPCSClient()
 
-    public init(host: String = "127.0.0.1", port: Int32, deviceEncoding: StringEncoding) {
+    public init(host: String = "127.0.0.1", port: Int32, deviceEncoding: StringEncoding, workQueue: DispatchQueue? = nil) {
         self.host = host
         self.port = port
         self.deviceEncoding = deviceEncoding
+        self.workQueue = workQueue ?? DispatchQueue(label: "RemoteCommandServicesClient.workQueue")
     }
 
     private func workQueue_connect<T>(perform: (inout RPCSClient) throws -> T) throws -> T {

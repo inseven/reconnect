@@ -200,7 +200,7 @@ public class FileServer: @unchecked Sendable {
     private let host: String
     private let port: Int32
 
-    private let workQueue = DispatchQueue(label: "FileServer.workQueue")
+    private let workQueue: DispatchQueue
 
     private var client = RFSVClient()
 
@@ -214,9 +214,10 @@ public class FileServer: @unchecked Sendable {
         }
     }
 
-    public init(host: String = "127.0.0.1", port: Int32) {
+    public init(host: String = "127.0.0.1", port: Int32, workQueue: DispatchQueue? = nil) {
         self.host = host
         self.port = port
+        self.workQueue = workQueue ?? DispatchQueue(label: "FileServer.workQueue")
     }
 
     private func perform<T, E: Error>(action: @escaping () throws(E) -> T) throws(E) -> T {
