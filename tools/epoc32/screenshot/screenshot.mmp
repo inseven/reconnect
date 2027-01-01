@@ -1,0 +1,14 @@
+TARGET        screenshot.exe
+TARGETTYPE    exedll
+TARGETPATH    \system\programs
+UID           0
+UNICODEUID    0
+PROJECT       reconnect
+SUBPROJECT    screenshot
+SOURCE        screenshot.cpp
+USERINCLUDE   \reconnect\screenshot
+SYSTEMINCLUDE \epoc32\include
+LIBRARY       euser.lib ws32.lib fbscli.lib
+
+EPOCSTACKSIZE 0x5000
+EPOCHEAPSIZE  0x2000 0x100000
